@@ -1,0 +1,226 @@
+<!-- SEVENS Aquatics - Shopping Cart -->
+
+<section class="cart-page">
+    <div class="container">
+
+        <!-- Breadcrumb -->
+        <nav class="cart-breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/">Home</a>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page">Shopping Cart</span>
+        </nav>
+
+        <!-- Page Heading -->
+        <div class="cart-heading">
+            <h1>Shopping Cart</h1>
+
+            @if (!isEmpty()) {
+            <span>{{ cartCount() }} items</span>
+            }
+        </div>
+
+        @if (isEmpty()) {
+
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+            <span class="empty-cart-icon" aria-hidden="true">
+                🛒
+            </span>
+
+            <h2>Your cart is empty</h2>
+
+            <p>
+                Explore our collection and add your favourite
+                aquarium products.
+            </p>
+
+            <a routerLink="/" class="continue-shopping">
+                Continue Shopping
+            </a>
+        </div>
+
+        } @else {
+
+        <div class="cart-layout">
+
+            <!-- Cart Products -->
+            <div class="cart-products">
+
+                <div class="cart-products-heading">
+                    <h2>Your Products</h2>
+
+                    <button type="button" class="clear-cart-button" (click)="requestClearCart()">
+                        Clear Cart
+                    </button>
+                </div>
+
+                <!-- Clear Cart Confirmation -->
+                @if (showClearConfirmation()) {
+
+                <div class="clear-confirmation">
+
+                    <p>
+                        Are you sure you want to remove all
+                        products from your cart?
+                    </p>
+
+                    <div class="confirmation-actions">
+
+                        <button type="button" class="confirm-button" (click)="confirmClearCart()">
+                            Yes, Clear Cart
+                        </button>
+
+                        <button type="button" class="cancel-button" (click)="cancelClearCart()">
+                            Cancel
+                        </button>
+
+                    </div>
+                </div>
+
+                }
+
+                <!-- Cart Error -->
+                @if (errorMessage(); as error) {
+                <div class="cart-error" role="alert">
+                    {{ error }}
+                </div>
+                }
+
+                <!-- Cart Item List -->
+                @for (item of cartItems(); track item.productId) {
+
+                <article class="cart-item">
+
+                    <!-- Product Image -->
+                    <a class="cart-item-image" [routerLink]="['/products', item.slug]">
+
+                        @if (item.imageUrl && !hasImageError(item.productId)) {
+
+                        <img [src]="item.imageUrl" [alt]="item.name" loading="lazy"
+                            (error)="handleImageError(item.productId)" />
+
+                        } @else {
+
+                        <div class="cart-image-placeholder">
+                            <span aria-hidden="true">🐠</span>
+                            <span>Image unavailable</span>
+                        </div>
+
+                        }
+
+                    </a>
+
+                    <!-- Product Information -->
+                    <div class="cart-item-info">
+
+                        <span class="item-category">
+                            {{ item.category }}
+                        </span>
+
+                        <h3>
+                            <a [routerLink]="['/products', item.slug]">
+                                {{ item.name }}
+                            </a>
+                        </h3>
+
+                        <p class="item-price">
+                            {{ item.price | currency:'INR':'symbol':'1.0-2' }}
+                            / unit
+                        </p>
+
+                        <!-- Quantity Selector -->
+                        <app-quantity-selector [quantity]="item.quantity" [minQuantity]="1"
+                            [maxQuantity]="item.stockQuantity" (quantityChange)="updateQuantity(item, $event)" />
+
+                    </div>
+
+                    <!-- Item Actions -->
+                    <div class="cart-item-actions">
+
+                        <strong class="item-subtotal">
+                            {{
+                            item.price * item.quantity
+                            | currency:'INR':'symbol':'1.0-2'
+                            }}
+                        </strong>
+
+                        <button type="button" class="remove-item-button" [attr.aria-label]="'Remove ' + item.name"
+                            (click)="removeItem(item.productId)">
+                            Remove
+                        </button>
+
+                    </div>
+
+                </article>
+
+                }
+
+                <a routerLink="/" class="continue-shopping">
+                    ← Continue Shopping
+                </a>
+
+            </div>
+
+            <!-- Order Summary -->
+            <aside class="order-summary">
+
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Total items</span>
+                    <strong>{{ cartCount() }}</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Product subtotal</span>
+                    <strong>
+                        {{ subtotal() | currency:'INR':'symbol':'1.0-2' }}
+                    </strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery charges</span>
+                    <span class="pending-charge">
+                        To be confirmed
+                    </span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Packing charges</span>
+                    <span class="pending-charge">
+                        To be confirmed
+                    </span>
+                </div>
+
+                <!-- Product Total -->
+                <div class="summary-total">
+                    <span>Product total</span>
+
+                    <strong>
+                        {{ subtotal() | currency:'INR':'symbol':'1.0-2' }}
+                    </strong>
+                </div>
+
+                <!-- Checkout -->
+                <a routerLink="/checkout" class="checkout-button">
+                    Proceed to Checkout →
+                </a>
+
+                <p class="checkout-note">
+                    Delivery and packing charges will be confirmed
+                    during order processing.
+                </p>
+
+                <p class="checkout-note">
+                    No online payment required at this stage.
+                    Complete your order through WhatsApp.
+                </p>
+
+            </aside>
+
+        </div>
+
+        }
+
+    </div>
+</section>

@@ -1,75 +1,217 @@
 <!-- SEVENS Aquatics - Product Details -->
 
 <section class="product-detail">
-  <div class="container" [attr.aria-busy]="isLoading()">
+  <div class="container">
 
-    @if (isLoading()) {
-    <app-product-detail-skeleton />
-    } @else {
+    @if (productState$ | async; as state) {
 
-    @if (productSlug$ | async; as slug) {
+    <div [attr.aria-busy]="state.status === 'loading'">
 
-    <!-- Breadcrumb -->
-    <nav class="product-breadcrumb" aria-label="Breadcrumb">
-      <a routerLink="/">Home</a>
-      <span aria-hidden="true">›</span>
-      <span aria-current="page">Product Details</span>
-    </nav>
+      @switch (state.status) {
 
-    <div class="product-detail-grid">
+      <!-- Loading State -->
+      @case ('loading') {
+      <app-product-detail-skeleton />
+      }
 
-      <!-- Product Gallery -->
-      <div class="product-gallery">
-        <div class="main-image">
-          <div class="image-placeholder">
-            <span aria-hidden="true">🐠</span>
-            <p>Product image coming soon</p>
+      <!-- Success State -->
+      @case ('success') {
+
+      @let product = state.data;
+
+      <!-- Breadcrumb -->
+      <nav class="product-breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a>
+
+        <span aria-hidden="true">›</span>
+
+        <a [routerLink]="['/', product.category]">
+          {{ product.category }}
+        </a>
+
+        <span aria-hidden="true">›</span>
+
+        <span aria-current="page">
+          {{ product.name }}
+        </span>
+      </nav>
+
+      <div class="product-detail-grid">
+
+
+
+        <!-- Product Gallery -->
+        <app-product-gallery [mainImage]="product.imageUrl" [images]="product.galleryImages ?? []"
+          [productName]="product.name" />
+
+        <!-- Product Information -->
+        <div class="product-information">
+
+          <p class="product-category">
+            {{ product.category }}
+          </p>
+
+          <h1>{{ product.name }}</h1>
+
+          <!-- Product Price -->
+
+          <p class="product-price">
+            {{ product.price | currency:'INR':'symbol':'1.0-2' }}
+          </p>
+          <!-- Description -->
+          <p class="product-description">
+            {{ product.description || 'Description coming soon.' }}
+          </p>
+
+          <!-- Stock Availability -->
+          <div class="product-availability" [class.in-stock]="product.stockQuantity > 0"
+            [class.out-of-stock]="product.stockQuantity <= 0">
+
+            @if (product.stockQuantity > 0) {
+            In stock
+            } @else {
+            Out of stock
+            }
+
           </div>
+
+
+
+          <!-- Product Purchase Actions -->
+          <div class="product-actions">
+
+            <!-- Quantity Selection -->
+            <div class="quantity-section">
+
+              <h3>Quantity</h3>
+
+              <app-quantity-selector [quantity]="selectedQuantity()" [minQuantity]="1"
+                [maxQuantity]="product.stockQuantity" [disabled]="product.stockQuantity <= 0" (quantityChange)="updateQuantity(
+        $event,
+        product.stockQuantity
+      )" />
+
+              @if (product.stockQuantity > 0) {
+              <p class="available-stock">
+                {{ product.stockQuantity }} units available
+              </p>
+              } @else {
+              <p class="unavailable-stock">
+                Currently out of stock
+              </p>
+              }
+
+            </div>
+
+            <!-- Product Subtotal -->
+            <div class="product-subtotal">
+              <span>Subtotal</span>
+
+              <strong>
+                {{
+                (product.stockQuantity > 0
+                ? selectedQuantity() * product.price
+                : 0) | currency:'INR':'symbol':'1.0-2'
+                }}
+              </strong>
+            </div>
+
+
+            <!-- Add to Cart Button -->
+            <button type="button" class="add-to-cart-button"
+              [disabled]="product.stockQuantity <= 0 || selectedQuantity() <= 0" (click)="addToCart(product)">
+
+              @if (product.stockQuantity > 0) {
+              Add to Cart
+              } @else {
+              Out of Stock
+              }
+
+            </button>
+
+            <!-- Cart Success Message -->
+            @if (cartMessage(); as message) {
+            <div class="cart-success" role="status">
+              <p>{{ message }}</p>
+
+              <a routerLink="/cart" class="view-cart-link">
+                View Cart →
+              </a>
+            </div>
+            }
+
+            <!-- Cart Error Message -->
+            @if (cartError(); as error) {
+            <div class="cart-error" role="alert">
+              <p>{{ error }}</p>
+            </div>
+            }
+
+            <!-- Delivery Information -->
+            <p class="delivery-note">
+              Delivery and packing charges will be confirmed
+              during order processing.
+            </p>
+
+
+          </div>
+
         </div>
+
       </div>
 
-      <!-- Product Information -->
-      <div class="product-information">
+      <!-- Product Care Information -->
+      <section class="product-care">
 
-        <p class="product-category">SEVENS Aquatics & Pets</p>
+        <h2>Product Information & Care</h2>
 
-        <h1>Product Details</h1>
-
-        <p class="product-reference">
-          Product reference: {{ slug }}
+        <p>
+          {{ product.careInformation || 'Care information coming soon.' }}
         </p>
 
-        <p class="product-description">
-          Product information, pricing, and availability
-          will be displayed here once the product catalogue
-          is connected.
+      </section>
+
+      }
+
+      <!-- Empty State -->
+      @case ('empty') {
+
+      <div class="product-empty">
+
+        <h1>Product not found</h1>
+
+        <p>
+          This product may be unavailable or no longer listed.
         </p>
 
-        <div class="product-availability">
-          Availability: To be confirmed
-        </div>
-
-        <div class="product-actions">
-          <p>Purchasing options coming soon.</p>
-        </div>
+        <a routerLink="/" class="back-button">
+          Back to Home
+        </a>
 
       </div>
+
+      }
+
+
+      <!-- Error State -->
+      @case ('error') {
+      <div class="product-error">
+
+        <h2>Unable to load product</h2>
+
+        <p role="alert">{{ state.message }}</p>
+
+        <button type="button" class="retry-button" (click)="retryProduct()">
+          Try Again
+        </button>
+
+      </div>
+      }
+
+
+      }
+
     </div>
-
-    <!-- Product Care Information -->
-    <section class="product-care">
-      <h2>Product Information & Care</h2>
-
-      <p>
-        Detailed care instructions and product specifications
-        will be available here.
-      </p>
-    </section>
-
-    } @else {
-    <h1>Product not found</h1>
-    }
-
 
     }
 

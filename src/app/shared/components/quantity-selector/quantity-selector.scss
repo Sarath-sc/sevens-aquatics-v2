@@ -1,0 +1,92 @@
+
+/* SEVENS Aquatics - Quantity Selector */
+
+:host {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.quantity-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+
+  /* Glassmorphism Effect */
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+}
+
+/* Increase and Decrease Buttons */
+.quantity-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  background: rgba(80, 181, 138, 0.08);
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  color: #50b58a;
+  font-size: 24px;
+  font-weight: 500;
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(80, 181, 138, 0.18);
+    border-color: rgba(80, 181, 138, 0.3);
+    color: #ffffff;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #a4e8c8;
+    outline-offset: 2px;
+  }
+}
+
+/* Selected Quantity */
+.quantity-value {
+  min-width: 40px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .quantity-selector {
+    gap: 4px;
+  }
+
+  .quantity-value {
+    min-width: 32px;
+    font-size: 16px;
+  }
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .quantity-button {
+    transition: none;
+  }
+}

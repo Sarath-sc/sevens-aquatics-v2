@@ -1,0 +1,771 @@
+
+<section class="checkout-page">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav class="checkout-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span>›</span>
+      <a routerLink="/cart">Shopping Cart</a>
+      <span>›</span>
+      <span aria-current="page">Checkout</span>
+    </nav>
+
+    <div class="checkout-heading">
+      <h1>Checkout</h1>
+      <p>Complete your order through WhatsApp.</p>
+    </div>
+
+    <!-- Empty Cart -->
+    @if (isEmpty()) {
+
+      <div class="empty-checkout">
+        <span class="empty-icon">🛒</span>
+        <h2>Your cart is empty</h2>
+        <p>Add products to your cart before checking out.</p>
+
+        <a routerLink="/" class="primary-button">
+          Continue Shopping
+        </a>
+      </div>
+
+    } @else {
+
+      <!-- Checkout Progress -->
+      <div class="checkout-progress">
+
+        <div class="progress-step completed">
+          <span class="step-number">✓</span>
+          <span>Shopping Cart</span>
+        </div>
+
+        <span class="progress-line"></span>
+
+        <div
+          class="progress-step"
+          [class.active]="!preparedOrder()"
+          [class.completed]="preparedOrder()"
+        >
+          <span class="step-number">2</span>
+          <span>Delivery Details</span>
+        </div>
+
+        <span class="progress-line"></span>
+
+        <div
+          class="progress-step"
+          [class.active]="preparedOrder()"
+        >
+          <span class="step-number">3</span>
+          <span>Order Review</span>
+        </div>
+
+      </div>
+
+      <div class="checkout-layout">
+
+        <div class="checkout-content">
+
+          @if (!preparedOrder()) {
+
+            <form
+              [formGroup]="checkoutForm"
+              (ngSubmit)="prepareOrder()"
+              class="checkout-form"
+              novalidate
+            >
+
+              <!-- Contact Information -->
+              <div class="checkout-card">
+
+                <h2>Contact Information</h2>
+                <p class="section-description">
+                  Enter your contact details for order communication.
+                </p>
+
+                <div class="form-group">
+
+                  <label for="fullName">Full Name *</label>
+
+                  <input
+                    id="fullName"
+                    type="text"
+                    formControlName="fullName"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    maxlength="100"
+                    [class.invalid]="isFieldInvalid('fullName')"
+                  />
+
+                  @if (isFieldInvalid('fullName')) {
+                    <span class="field-error">
+                      Please enter a valid full name.
+                    </span>
+                  }
+
+                </div>
+
+                <div class="form-grid">
+
+                  <div class="form-group">
+
+                    <label for="mobileNumber">
+                      Mobile / WhatsApp Number *
+                    </label>
+
+                    <div class="phone-input">
+
+                      <span class="country-code">+91</span>
+
+                      <input
+                        id="mobileNumber"
+                        type="tel"
+                        inputmode="numeric"
+                        formControlName="mobileNumber"
+                        placeholder="10-digit mobile number"
+                        autocomplete="tel-national"
+                        maxlength="10"
+                        [class.invalid]="isFieldInvalid('mobileNumber')"
+                      />
+
+                    </div>
+
+                    @if (isFieldInvalid('mobileNumber')) {
+                      <span class="field-error">
+                        Enter a valid 10-digit mobile number.
+                      </span>
+                    }
+
+                  </div>
+
+                  <div class="form-group">
+
+                    <label for="alternativeMobile">
+                      Alternative Mobile Number
+                    </label>
+
+                    <div class="phone-input">
+
+                      <span class="country-code">+91</span>
+
+                      <input
+                        id="alternativeMobile"
+                        type="tel"
+                        inputmode="numeric"
+                        formControlName="alternativeMobile"
+                        placeholder="Optional"
+                        maxlength="10"
+                        [class.invalid]="isFieldInvalid('alternativeMobile')"
+                      />
+
+                    </div>
+
+                    @if (isFieldInvalid('alternativeMobile')) {
+                      <span class="field-error">
+                        Enter a valid mobile number.
+                      </span>
+                    }
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Delivery Address -->
+              <div class="checkout-card">
+
+                <h2>Delivery Address</h2>
+
+                <p class="section-description">
+                  Enter your PIN code to automatically fetch
+                  available address information.
+                </p>
+
+                <!-- PIN Code -->
+                <div class="form-group">
+
+                  <label for="pincode">PIN Code *</label>
+
+                  <input
+                    id="pincode"
+                    type="text"
+                    inputmode="numeric"
+                    formControlName="pincode"
+                    placeholder="Enter 6-digit PIN code"
+                    autocomplete="postal-code"
+                    maxlength="6"
+                    [class.invalid]="isFieldInvalid('pincode')"
+                  />
+
+                  @if (isFieldInvalid('pincode')) {
+                    <span class="field-error">
+                      Enter a valid 6-digit PIN code.
+                    </span>
+                  }
+
+                  <div class="pincode-status" aria-live="polite">
+
+                    @if (pincodeLoading()) {
+                      <div class="lookup-loading">
+                        <span class="loading-spinner"></span>
+                        Fetching address details...
+                      </div>
+                    }
+
+                    @if (pincodeMessage()) {
+                      <span class="lookup-success">
+                        ✓ {{ pincodeMessage() }}
+                      </span>
+                    }
+
+                    @if (pincodeError()) {
+                      <span class="lookup-warning">
+                        {{ pincodeError() }}
+                      </span>
+                    }
+
+                  </div>
+
+                </div>
+
+                <div class="form-grid">
+
+                  <!-- State Dropdown -->
+                  <div class="form-group">
+
+                    <label for="state">State *</label>
+
+                    <select
+                      id="state"
+                      formControlName="state"
+                      autocomplete="address-level1"
+                      [class.invalid]="isFieldInvalid('state')"
+                    >
+
+                      <option value="">Select your state</option>
+
+                      @for (state of states; track state) {
+                        <option [value]="state">
+                          {{ state }}
+                        </option>
+                      }
+
+                    </select>
+
+                    @if (isFieldInvalid('state')) {
+                      <span class="field-error">
+                        Please select your state.
+                      </span>
+                    }
+
+                  </div>
+
+                  <!-- District -->
+                  <div class="form-group">
+
+                    <label for="district">District *</label>
+
+                    <input
+                      id="district"
+                      type="text"
+                      formControlName="district"
+                      placeholder="Enter district"
+                      maxlength="100"
+                      [class.invalid]="isFieldInvalid('district')"
+                    />
+
+                    @if (isFieldInvalid('district')) {
+                      <span class="field-error">
+                        Please enter your district.
+                      </span>
+                    }
+
+                  </div>
+
+                  <!-- City -->
+                  <div class="form-group">
+
+                    <label for="city">City / Town *</label>
+
+                    <input
+                      id="city"
+                      type="text"
+                      formControlName="city"
+                      placeholder="Enter city or town"
+                      autocomplete="address-level2"
+                      maxlength="100"
+                      [class.invalid]="isFieldInvalid('city')"
+                    />
+
+                    @if (isFieldInvalid('city')) {
+                      <span class="field-error">
+                        Please enter your city or town.
+                      </span>
+                    }
+
+                  </div>
+
+                  <!-- Post Office -->
+                  <div class="form-group">
+
+                    <label for="postOffice">Post Office</label>
+
+                    @if (postOffices().length > 0) {
+
+                      <select
+                        id="postOffice"
+                        formControlName="postOffice"
+                      >
+
+                        <option value="">Select post office</option>
+
+                        @for (office of postOffices(); track office) {
+                          <option [value]="office">
+                            {{ office }}
+                          </option>
+                        }
+
+                      </select>
+
+                    } @else {
+
+                      <input
+                        id="postOffice"
+                        type="text"
+                        formControlName="postOffice"
+                        placeholder="Enter post office (optional)"
+                        maxlength="100"
+                      />
+
+                    }
+
+                  </div>
+
+                </div>
+
+                <!-- Full Address -->
+                <div class="form-group">
+
+                  <label for="address">Full Delivery Address *</label>
+
+                  <textarea
+                    id="address"
+                    formControlName="address"
+                    placeholder="House name, house number, street and area"
+                    autocomplete="street-address"
+                    rows="4"
+                    maxlength="500"
+                    [class.invalid]="isFieldInvalid('address')"
+                  ></textarea>
+
+                  @if (isFieldInvalid('address')) {
+                    <span class="field-error">
+                      Please enter your complete delivery address.
+                    </span>
+                  }
+
+                </div>
+
+                <!-- Landmark -->
+                <div class="form-group">
+
+                  <label for="landmark">Landmark</label>
+
+                  <input
+                    id="landmark"
+                    type="text"
+                    formControlName="landmark"
+                    placeholder="Nearby landmark (optional)"
+                    maxlength="150"
+                  />
+
+                </div>
+
+              </div>
+
+              <!-- Additional Information -->
+              <div class="checkout-card">
+
+                <h2>Additional Information</h2>
+
+                <div class="form-group">
+
+                  <label for="orderNotes">Order Notes</label>
+
+                  <textarea
+                    id="orderNotes"
+                    formControlName="orderNotes"
+                    placeholder="Any special instructions for your order"
+                    rows="3"
+                    maxlength="500"
+                  ></textarea>
+
+                </div>
+
+                <label class="consent-label">
+
+                  <input
+                    type="checkbox"
+                    formControlName="consent"
+                  />
+
+                  <span>
+                    I agree to share my contact, delivery and order
+                    details with SEVENS Aquatics &amp; Pets through
+                    WhatsApp for order processing.
+                  </span>
+
+                </label>
+
+                @if (isFieldInvalid('consent')) {
+                  <span class="field-error">
+                    Your consent is required to continue.
+                  </span>
+                }
+
+              </div>
+
+              @if (checkoutError()) {
+                <div class="checkout-error" role="alert">
+                  {{ checkoutError() }}
+                </div>
+              }
+
+              <div class="form-actions">
+
+                <a routerLink="/cart" class="secondary-button">
+                  ← Back to Cart
+                </a>
+
+                <button
+                  type="submit"
+                  class="primary-button"
+                  [disabled]="pincodeLoading()"
+                >
+                  Review Order →
+                </button>
+
+              </div>
+
+            </form>
+
+          } @else if (preparedOrder(); as order) {
+
+            <!-- Order Review -->
+            <div class="checkout-card order-review">
+
+              <div class="review-heading">
+
+                <div>
+                  <h2>Review Your Order</h2>
+                  <p class="section-description">
+                    Verify your details before continuing.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="secondary-button"
+                  (click)="editDetails()"
+                >
+                  Edit Details
+                </button>
+
+              </div>
+
+              <div class="order-reference">
+                <span>Order Reference</span>
+                <strong>{{ order.orderId }}</strong>
+              </div>
+
+              <div class="review-section">
+
+                <h3>Contact Information</h3>
+
+                <p>{{ order.customer.fullName }}</p>
+
+                <p>+91 {{ order.customer.mobileNumber }}</p>
+
+                @if (order.customer.alternativeMobile) {
+                  <p>+91 {{ order.customer.alternativeMobile }}</p>
+                }
+
+              </div>
+
+              <div class="review-section">
+
+                <h3>Delivery Address</h3>
+
+                <p>{{ order.customer.address }}</p>
+
+                @if (order.customer.landmark) {
+                  <p>Landmark: {{ order.customer.landmark }}</p>
+                }
+
+                @if (order.customer.postOffice) {
+                  <p>{{ order.customer.postOffice }}</p>
+                }
+
+                <p>
+                  {{ order.customer.city }},
+                  {{ order.customer.district }}
+                </p>
+
+                <p>
+                  {{ order.customer.state }} -
+                  {{ order.customer.pincode }}
+                </p>
+
+              </div>
+
+              @if (order.customer.orderNotes) {
+
+                <div class="review-section">
+
+                  <h3>Order Notes</h3>
+
+                  <p>{{ order.customer.orderNotes }}</p>
+
+                </div>
+
+              }
+
+            </div>
+
+            <!-- WhatsApp Checkout -->
+            <div class="checkout-card whatsapp-checkout">
+
+              <h2>Complete Your Order</h2>
+
+              <p class="section-description">
+                Open WhatsApp and send the prepared order message
+                to SEVENS Aquatics &amp; Pets.
+              </p>
+
+              @if (whatsappUrl(); as url) {
+
+                <a
+                  class="whatsapp-button"
+                  [href]="url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Continue to WhatsApp ↗
+                </a>
+
+              } @else {
+
+                <div class="lookup-warning">
+                  WhatsApp ordering is currently unavailable.
+                  Please try again later.
+                </div>
+
+              }
+
+              <button
+                type="button"
+                class="secondary-button"
+                (click)="copyOrderDetails()"
+              >
+                Copy Order Details
+              </button>
+
+              @if (copyMessage()) {
+                <p class="copy-message" role="status">
+                  {{ copyMessage() }}
+                </p>
+              }
+
+              <details class="order-message-preview">
+
+                <summary>View complete order message</summary>
+
+                <pre>{{ orderMessage() }}</pre>
+
+              </details>
+
+              <div class="checkout-notice">
+
+                <strong>Having trouble opening WhatsApp?</strong>
+
+                <p>
+                  You can retry using the button above or copy
+                  your order details and send them manually.
+                  Keep this page open to preserve your delivery details.
+                </p>
+
+                <p>
+                  Your cart will not be cleared automatically.
+                </p>
+
+                <p>
+                  Your order is not confirmed until our team
+                  responds through WhatsApp.
+                </p>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+        <!-- Order Summary -->
+        <aside class="order-summary">
+
+          <h2>Order Summary</h2>
+
+          <div class="summary-products">
+
+            @for (
+              item of (preparedOrder()?.items ?? cartItems());
+              track item.productId
+            ) {
+
+              <div class="summary-product">
+
+                @if (item.imageUrl) {
+
+                  <img
+                    [src]="item.imageUrl"
+                    [alt]="item.name"
+                    loading="lazy"
+                  />
+
+                } @else {
+
+                  <div class="summary-image-placeholder">🐠</div>
+
+                }
+
+                <div class="summary-product-info">
+
+                  <h3>{{ item.name }}</h3>
+
+                  <span>Qty: {{ item.quantity }}</span>
+
+                </div>
+
+                <strong>
+                  {{ item.price * item.quantity
+                    | currency:'INR':'symbol':'1.0-2' }}
+                </strong>
+
+              </div>
+
+            }
+
+          </div>
+
+          @let charges = preparedOrder()?.charges ?? orderCharges();
+
+          <div class="summary-row">
+
+            <span>Total Items</span>
+
+            <strong>
+              {{ preparedOrder()?.totalQuantity ?? cartCount() }}
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Product Subtotal</span>
+
+            <strong>
+              {{ charges.productSubtotal
+                | currency:'INR':'symbol':'1.0-2' }}
+            </strong>
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Delivery Charge</span>
+
+            @if (charges.deliveryCharge === null) {
+
+              <span class="pending-charge">
+                To be confirmed
+              </span>
+
+            } @else {
+
+              <strong>
+                {{ charges.deliveryCharge
+                  | currency:'INR':'symbol':'1.0-2' }}
+              </strong>
+
+            }
+
+          </div>
+
+          <div class="summary-row">
+
+            <span>Packing Charge</span>
+
+            @if (charges.packingCharge === null) {
+
+              <span class="pending-charge">
+                To be confirmed
+              </span>
+
+            } @else {
+
+              <strong>
+                {{ charges.packingCharge
+                  | currency:'INR':'symbol':'1.0-2' }}
+              </strong>
+
+            }
+
+          </div>
+
+          <div class="summary-total">
+
+            <span>
+              {{ charges.requiresManualConfirmation
+                ? 'Current Known Total'
+                : 'Estimated Total' }}
+            </span>
+
+            <strong>
+              {{ charges.estimatedTotal
+                | currency:'INR':'symbol':'1.0-2' }}
+            </strong>
+
+          </div>
+
+          @if (charges.requiresManualConfirmation) {
+
+            <p class="summary-note">
+              Pending delivery or packing charges will be
+              confirmed through WhatsApp.
+            </p>
+
+          }
+
+          <div class="payment-notice">
+
+            <strong>No Online Payment Required</strong>
+
+            <p>
+              Product availability, delivery eligibility
+              and payment details will be confirmed
+              by our team.
+            </p>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    }
+
+  </div>
+</section>
+ஃ

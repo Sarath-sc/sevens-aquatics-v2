@@ -74,6 +74,22 @@ export const routes: Routes = [
         .then((m) => m.ProductDetail),
   },
 
+
+  {
+    path: 'cart',
+    loadComponent: () =>
+      import('./features/cart/cart-page/cart-page')
+        .then((m) => m.CartPage),
+  },
+
+
+  {
+    path: 'checkout',
+    loadComponent: () =>
+      import('./features/checkout/checkout-page/checkout-page')
+        .then((m) => m.CheckoutPage),
+  },
+
   // Unknown routes
   {
     path: '**',

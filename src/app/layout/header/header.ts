@@ -1,6 +1,7 @@
 
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { CartService } from '../../core/services/cart';
 
 @Component({
   selector: 'app-header',
@@ -12,6 +13,12 @@ export class Header {
   readonly isMenuOpen = signal(false);
   readonly isSearchOpen = signal(false);
   readonly expandedCategory = signal<string | null>(null);
+
+  // Shopping cart service
+  private readonly cartService = inject(CartService);
+
+  // Reactive cart item count
+  readonly cartCount = this.cartService.cartCount;
 
 
   readonly navigationItems = [

@@ -1,8 +1,30 @@
 
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, CurrencyPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { CartService } from '../../../core/services/cart';
+import {
+  Observable,
+  map,
+  switchMap,
+  catchError,
+  startWith,
+  defer,
+  of,
+  Subject,
+  combineLatest,
+  tap
+} from 'rxjs';
+
+import { ProductService } from '../../../core/services/product';
+import { Product } from '../../../shared/models/product';
+import { LoadingState } from '../../../shared/models/loading-state';
+
+import { ProductGallery } from '../../../shared/components/product-gallery/product-gallery';
+
+
+import { QuantitySelector } from '../../../shared/components/quantity-selector/quantity-selector';
+
 import { ProductDetailSkeleton } from '../../../shared/components/product-detail-skeleton/product-detail-skeleton';
 
 @Component({
@@ -11,18 +33,107 @@ import { ProductDetailSkeleton } from '../../../shared/components/product-detail
     AsyncPipe,
     RouterLink,
     ProductDetailSkeleton,
+    ProductGallery,
+    CurrencyPipe,
+    QuantitySelector,
+
   ],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss',
 })
 export class ProductDetail {
+  private readonly cartService = inject(CartService);
   private readonly route = inject(ActivatedRoute);
+  private readonly productService = inject(ProductService);
 
-  // Controls the skeleton loading state
-  readonly isLoading = signal(false);
+  // Selected product quantity
+  readonly selectedQuantity = signal(1);
 
-  // Read the product slug from the URL
+  readonly cartMessage = signal<string | null>(null);
+  readonly cartError = signal<string | null>(null);
+  // Retry trigger
+  private readonly retry$ = new Subject<void>();
+
+  // Read product slug from URL
   readonly productSlug$ = this.route.paramMap.pipe(
     map((params) => params.get('slug') ?? '')
   );
+
+  // Fetch product details and manage loading state
+  readonly productState$: Observable<LoadingState<Product>> =
+    combineLatest([
+      this.productSlug$,
+      this.retry$.pipe(startWith(undefined)),
+    ]).pipe(
+      switchMap(([slug]) =>
+        defer(() =>
+          this.productService.getProductBySlug(slug)
+        ).pipe(
+          tap((product) => {
+            this.selectedQuantity.set(
+              product && product.stockQuantity > 0 ? 1 : 0
+            );
+          }),
+          map((product): LoadingState<Product> =>
+            product
+              ? { status: 'success', data: product }
+              : { status: 'empty' }
+          ),
+
+          catchError(() =>
+            of<LoadingState<Product>>({
+              status: 'error',
+              message: 'Unable to load product details. Please try again.',
+            })
+          ),
+
+          startWith<LoadingState<Product>>({
+            status: 'loading',
+          })
+        )
+      )
+    );
+
+  // Retry failed product requests
+  retryProduct(): void {
+    this.retry$.next();
+  }
+
+
+  // Update quantity within available stock
+  updateQuantity(quantity: number, stockQuantity: number): void {
+    if (
+      Number.isInteger(quantity) &&
+      quantity >= 1 &&
+      quantity <= stockQuantity
+    ) {
+      this.selectedQuantity.set(quantity);
+    }
+  }
+
+
+  // Add selected product to the shopping cart
+  addToCart(product: Product): void {
+    this.cartMessage.set(null);
+    this.cartError.set(null);
+
+    const quantity = this.selectedQuantity();
+
+    const added = this.cartService.addToCart(
+      product,
+      quantity
+    );
+
+    if (added) {
+      this.cartMessage.set(
+        'Product added to your cart successfully.'
+      );
+    } else {
+      this.cartError.set(
+        'Unable to add product. Please check the available stock and cart quantity.'
+      );
+    }
+  }
+
+
 }

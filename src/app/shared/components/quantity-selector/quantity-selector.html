@@ -1,0 +1,34 @@
+
+<!-- SEVENS Aquatics - Quantity Selector -->
+
+<div class="quantity-selector" role="group" aria-label="Product quantity">
+
+  <!-- Decrease Quantity -->
+  <button
+    type="button"
+    class="quantity-button"
+    aria-label="Decrease quantity"
+    [disabled]="!canDecrease()"
+    (click)="decreaseQuantity()">
+    −
+  </button>
+
+  <!-- Selected Quantity -->
+  <span
+    class="quantity-value"
+    aria-live="polite"
+    aria-atomic="true">
+    {{ maxQuantity() > 0 ? quantity() : 0 }}
+  </span>
+
+  <!-- Increase Quantity -->
+  <button
+    type="button"
+    class="quantity-button"
+    aria-label="Increase quantity"
+    [disabled]="!canIncrease()"
+    (click)="increaseQuantity()">
+    +
+  </button>
+
+</div>

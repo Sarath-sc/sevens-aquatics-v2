@@ -9,7 +9,35 @@ import { Product } from '../../shared/models/product';
 export class ProductService {
 
   // Temporary data source until Supabase integration
-  private readonly products: Product[] = [];
+
+  // Temporary test data - remove before production
+  private readonly products: Product[] = [
+    {
+      id: 'test-001',
+      name: 'Blue Mosaic Guppy (Demo)',
+      slug: 'blue-mosaic-guppy',
+      category: 'fish',
+      subcategory: 'guppies',
+
+      description: 'Temporary product for testing the website.',
+      careInformation: 'Sample care information for layout testing.',
+
+      price: 150,
+      stockQuantity: 10,
+
+
+      imageUrl: 'demo-products/guppy-1.webp',
+
+      galleryImages: [
+        'demo-products/guppy-2.webp',
+        'demo-products/guppy-3.webp',
+      ],
+
+
+      isPublished: true,
+    },
+  ];
+
 
   // Get all published products
   getProducts(): Observable<Product[]> {
@@ -34,6 +62,11 @@ export class ProductService {
   //   return throwError(() => new Error('Simulated API failure'));
   // }
 
+
+  //   // Temporary API failure simulation
+  // getProductBySlug(slug: string): Observable<Product | null> {
+  //   return throwError(() => new Error('Simulated API failure'));
+  // }
 
   // Get products by category and subcategory
   getProductsBySubcategory(

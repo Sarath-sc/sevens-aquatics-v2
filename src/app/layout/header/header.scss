@@ -71,7 +71,7 @@
     align-items: center;
     min-height: 48px;
 
-    > a {
+    >a {
       display: inline-flex;
       align-items: center;
       white-space: nowrap;
@@ -258,6 +258,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -348,7 +349,7 @@
     justify-content: space-between;
     gap: 8px;
 
-    > a {
+    >a {
       flex: 1;
       min-width: 0;
     }
@@ -492,3 +493,35 @@
   }
 }
 
+
+
+/* Shopping Cart Count Badge */
+a:has(> .cart-count) {
+  position: relative;
+}
+
+.cart-count {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  box-sizing: border-box;
+
+  background: #50b58a;
+  color: #101b18;
+  border: 2px solid #101b18;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+
+  pointer-events: none;
+}   

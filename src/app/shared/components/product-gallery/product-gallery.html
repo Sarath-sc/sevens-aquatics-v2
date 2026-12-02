@@ -1,0 +1,141 @@
+<!-- SEVENS Aquatics - Product Gallery -->
+
+<div class="product-gallery">
+
+    <!-- Main Product Image -->
+    <div class="gallery-main">
+
+        @if (selectedImage(); as image) {
+
+        <button type="button" class="main-image-button" (click)="openPreview()"
+            [attr.aria-label]="'Enlarge image of ' + productName()">
+
+            @if (!hasImageError(image)) {
+
+            <img [src]="image" [alt]="productName()" decoding="async" (error)="handleImageError(image)" />
+
+            <span class="expand-icon" aria-hidden="true">
+                ⤢
+            </span>
+
+            } @else {
+
+            <div class="gallery-placeholder">
+                <span aria-hidden="true">🐠</span>
+                <p>Image unavailable</p>
+            </div>
+
+            }
+
+        </button>
+
+        <!-- Image Navigation -->
+        @if (galleryImages().length > 1) {
+
+        <button type="button" class="gallery-control previous" aria-label="Previous image" (click)="previousImage()">
+            ‹
+        </button>
+
+        <button type="button" class="gallery-control next" aria-label="Next image" (click)="nextImage()">
+            ›
+        </button>
+
+        <!-- Image Counter -->
+        <span class="image-counter">
+            {{ selectedIndex() + 1 }} / {{ galleryImages().length }}
+        </span>
+
+        }
+
+        } @else {
+
+        <!-- Missing Image Placeholder -->
+        <div class="gallery-placeholder">
+            <span aria-hidden="true">🐠</span>
+            <p>Product image coming soon</p>
+        </div>
+
+        }
+
+    </div>
+
+    <!-- Gallery Thumbnails -->
+    @if (galleryImages().length > 1) {
+
+    <div class="gallery-thumbnails">
+
+        @for (image of galleryImages(); track image; let i = $index) {
+
+        <button type="button" class="thumbnail-button" [class.active]="selectedIndex() === i"
+            [attr.aria-pressed]="selectedIndex() === i" [attr.aria-label]="'View product image ' + (i + 1)"
+            (click)="selectImage(i)">
+
+            @if (!hasImageError(image)) {
+
+            <img [src]="image" [alt]="productName() + ' - Image ' + (i + 1)" loading="lazy" decoding="async"
+                (error)="handleImageError(image)" />
+
+            } @else {
+
+            <div class="thumbnail-placeholder">
+                <span aria-hidden="true">🐠</span>
+            </div>
+
+            }
+
+        </button>
+
+        }
+
+    </div>
+
+    }
+
+</div>
+
+<!-- Full-Screen Product Image Preview -->
+<dialog #previewDialog class="gallery-preview" aria-label="Product image preview" (close)="closePreview()"
+    (keydown.arrowLeft)="previousImage()" (keydown.arrowRight)="nextImage()">
+
+    <!-- Close Preview -->
+    <button type="button" class="preview-close" aria-label="Close image preview" (click)="closePreview()">
+        ×
+    </button>
+
+    <!-- Selected Product Image -->
+    @if (selectedImage(); as image) {
+
+    @if (!hasImageError(image)) {
+
+    <img class="preview-image" [src]="image" [alt]="productName()" (error)="handleImageError(image)" />
+
+    } @else {
+
+    <div class="gallery-placeholder">
+        <span aria-hidden="true">🐠</span>
+        <p>Image unavailable</p>
+    </div>
+
+    }
+
+    }
+
+    <!-- Preview Navigation -->
+    @if (galleryImages().length > 1) {
+
+    <button type="button" class="gallery-control previous" aria-label="Previous image" (click)="previousImage()">
+        ‹
+    </button>
+
+    <button type="button" class="gallery-control next" aria-label="Next image" (click)="nextImage()">
+        ›
+    </button>
+
+    <!-- Image Counter -->
+    <span class="image-counter">
+        {{ selectedIndex() + 1 }} / {{ galleryImages().length }}
+    </span>
+
+    }
+
+</dialog>
