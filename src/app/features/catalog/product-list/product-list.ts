@@ -1,5 +1,5 @@
 
-import { AsyncPipe, TitleCasePipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 
@@ -27,12 +27,12 @@ import { Product } from '../../../shared/models/product';
 import { LoadingState } from '../../../shared/models/loading-state';
 
 import { ProductService } from '../../../core/services/product';
+import { CategoryService } from '../../../core/services/category';
 
 @Component({
   selector: 'app-product-list',
   imports: [
     AsyncPipe,
-    TitleCasePipe,
     Breadcrumb,
     ProductCard,
     ProductCardSkeleton,
@@ -41,97 +41,159 @@ import { ProductService } from '../../../core/services/product';
   styleUrl: './product-list.scss',
 })
 export class ProductList {
+
   private readonly retry$ = new Subject<void>();
+
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
 
+  // Read and normalize category URL segments
+  private readonly categoryPath$ = this.route.url.pipe(
 
+    map(segments => {
 
-  // Retry failed product requests
-  retryProducts(): void {
-    this.retry$.next();
-  }
+      const paths = segments.map(segment => segment.path);
 
-  // Read category from the URL
-  readonly category$ = this.route.url.pipe(
-    map((segments) => segments[0]?.path ?? '')
+      // Backward compatibility for existing Fish URLs
+      if (paths[0] === 'fish') {
+        return ['livestock', ...paths];
+      }
+
+      return paths;
+
+    })
+
   );
 
-  // Read optional subcategory
-  readonly subcategory$ = this.route.paramMap.pipe(
-    map((params) => params.get('subcategory'))
+  // Resolve the selected category
+  readonly selectedCategory$ = this.categoryPath$.pipe(
+
+    map(segments =>
+      this.categoryService.getCategoryByPath(segments)
+    )
+
   );
 
-  // Generate breadcrumbs
-  readonly breadcrumbs$ = this.route.url.pipe(
-    map((segments): BreadcrumbItem[] => {
-      const category = segments[0]?.path ?? '';
-      const subcategory = segments[1]?.path;
+  // Root category - preserve existing template bindings
+  readonly category$ = this.categoryPath$.pipe(
 
-      const formatLabel = (value: string): string =>
-        value
-          .split('-')
-          .map((word) =>
-            word.charAt(0).toUpperCase() + word.slice(1)
-          )
-          .join(' ');
+    map(segments => segments[0] ?? '')
+
+  );
+
+  // Selected subcategory - preserve existing template bindings
+  readonly subcategory$ = this.categoryPath$.pipe(
+
+    map(segments =>
+      segments.length > 1
+        ? segments[segments.length - 1]
+        : null
+    )
+
+  );
+
+  // Dynamic category page title
+  readonly categoryTitle$ = this.selectedCategory$.pipe(
+
+    map(category =>
+      category?.name ?? 'Products'
+    )
+
+  );
+
+  // Generate hierarchical breadcrumbs
+  readonly breadcrumbs$ = this.selectedCategory$.pipe(
+
+    map((category): BreadcrumbItem[] => {
 
       const items: BreadcrumbItem[] = [
-        { label: 'Home', url: '/' },
+        {
+          label: 'Home',
+          url: '/',
+        },
       ];
 
-      if (category) {
+      if (!category) {
         items.push({
-          label: formatLabel(category),
-          url: `/${category}`,
+          label: 'Products',
         });
+
+        return items;
       }
 
-      if (subcategory) {
-        items.push({
-          label: formatLabel(subcategory),
-        });
-      }
+      const categoryPath =
+        this.categoryService.getCategoryPath(category.id);
+
+      categoryPath.forEach((item, index) => {
+
+        const isLast =
+          index === categoryPath.length - 1;
+
+        const url =
+          this.categoryService.getCategoryUrl(item.id);
+
+        items.push(
+          isLast || !url
+            ? { label: item.name }
+            : { label: item.name, url }
+        );
+
+      });
 
       return items;
+
     })
+
   );
 
   // Product data and loading state
   readonly productState$: Observable<LoadingState<Product[]>> =
     combineLatest([
-      this.route.url,
+      this.categoryPath$,
       this.retry$.pipe(startWith(undefined)),
     ]).pipe(
-      switchMap(([segments]) => {
-        const category = segments[0]?.path ?? '';
-        const subcategory = segments[1]?.path;
 
-        return defer(() =>
-          subcategory
-            ? this.productService.getProductsBySubcategory(
-              category,
-              subcategory
-            )
-            : this.productService.getProductsByCategory(category)
+      switchMap(([segments]) =>
+
+        defer(() =>
+          this.productService.getProductsByCategoryPath(
+            segments
+          )
         ).pipe(
+
           map((products): LoadingState<Product[]> =>
             products.length > 0
-              ? { status: 'success', data: products }
-              : { status: 'empty' }
+              ? {
+                status: 'success',
+                data: products,
+              }
+              : {
+                status: 'empty',
+              }
           ),
 
           catchError(() =>
             of<LoadingState<Product[]>>({
               status: 'error',
-              message: 'Unable to load products. Please try again.',
+              message:
+                'Unable to load products. Please try again.',
             })
           ),
 
           startWith<LoadingState<Product[]>>({
             status: 'loading',
           })
-        );
-      })
+
+        )
+
+      )
+
     );
+
+  // Retry failed product requests
+  retryProducts(): void {
+    this.retry$.next();
+  }
+
 }

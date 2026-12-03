@@ -20,14 +20,53 @@
           {{ item.label }}
         </a>
 
+
         <!-- Desktop Subcategory Dropdown -->
         @if (item.children.length > 0) {
         <div class="dropdown-menu">
-          @for (child of item.children; track child.route) {
-          <a [routerLink]="child.route" routerLinkActive="active">
-            {{ child.label }}
+
+          <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            All {{ item.label }}
           </a>
+
+          @for (child of item.children; track child.route) {
+
+          <div class="dropdown-item">
+
+            <a [routerLink]="child.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              class="dropdown-link">
+              <span>{{ child.label }}</span>
+
+              @if (child.children.length > 0) {
+              <span class="submenu-arrow" aria-hidden="true">
+                ›
+              </span>
+              }
+            </a>
+
+            <!-- Nested Desktop Submenu -->
+            @if (child.children.length > 0) {
+
+            <div class="nested-dropdown">
+
+              <a [routerLink]="child.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                All {{ child.label }}
+              </a>
+
+              @for (subchild of child.children; track subchild.route) {
+              <a [routerLink]="subchild.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+                {{ subchild.label }}
+              </a>
+              }
+
+            </div>
+
+            }
+
+          </div>
+
           }
+
         </div>
         }
 
@@ -106,7 +145,7 @@
           Search products
         </label>
 
-        <input id="mobile-search-input" type="search" name="mobileSearch" placeholder="Search fish, plants, mosses..."
+        <input id="mobile-search-input" type="search" name="mobileSearch" placeholder="Search aquarium products..."
           autocomplete="off" />
 
         <button type="submit" aria-label="Search products">
@@ -146,16 +185,74 @@
 
       </div>
 
+
+
       <!-- Mobile Subcategory Links -->
       @if (expandedCategory() === item.route) {
+
       <div class="mobile-submenu">
-        @for (child of item.children; track child.route) {
-        <a [routerLink]="child.route" routerLinkActive="active" (click)="closeMenu()">
-          {{ child.label }}
+
+        <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()">
+          All {{ item.label }}
         </a>
+
+        @for (child of item.children; track child.route) {
+
+        <div class="mobile-subcategory-group">
+
+          <div class="mobile-nav-row">
+
+            <a [routerLink]="child.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeMenu()">
+              {{ child.label }}
+            </a>
+
+            @if (child.children.length > 0) {
+
+            <button type="button" class="submenu-toggle" [attr.aria-expanded]="isSubcategoryExpanded(child.route)"
+              [attr.aria-label]="'Toggle ' + child.label + ' subcategories'" (click)="toggleSubcategory(child.route)">
+              {{ isSubcategoryExpanded(child.route) ? '−' : '+' }}
+            </button>
+
+            }
+
+          </div>
+
+          <!-- Nested Mobile Submenu -->
+          @if (
+          child.children.length > 0 &&
+          isSubcategoryExpanded(child.route)
+          ) {
+
+          <div class="mobile-submenu nested-mobile-submenu">
+
+            <a [routerLink]="child.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeMenu()">
+              All {{ child.label }}
+            </a>
+
+            @for (subchild of child.children; track subchild.route) {
+
+            <a [routerLink]="subchild.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeMenu()">
+              {{ subchild.label }}
+            </a>
+
+            }
+
+          </div>
+
+          }
+
+        </div>
+
         }
+
       </div>
+
       }
+
 
     </div>
     } @else {

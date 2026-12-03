@@ -5,6 +5,12 @@ export interface Product {
     id: string;
     name: string;
     slug: string;
+
+    // Hierarchical category relationship
+    categoryId?: string;
+
+    // Existing category fields
+    // Retained for backward compatibility
     category: string;
     subcategory: string | null;
 

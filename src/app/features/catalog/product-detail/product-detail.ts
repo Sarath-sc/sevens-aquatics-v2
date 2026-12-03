@@ -26,7 +26,8 @@ import { ProductGallery } from '../../../shared/components/product-gallery/produ
 import { QuantitySelector } from '../../../shared/components/quantity-selector/quantity-selector';
 
 import { ProductDetailSkeleton } from '../../../shared/components/product-detail-skeleton/product-detail-skeleton';
-
+import { CategoryService } from '../../../core/services/category';
+import { Category } from '../../../shared/models/category';
 @Component({
   selector: 'app-product-detail',
   imports: [
@@ -42,6 +43,7 @@ import { ProductDetailSkeleton } from '../../../shared/components/product-detail
   styleUrl: './product-detail.scss',
 })
 export class ProductDetail {
+  private readonly categoryService = inject(CategoryService);
   private readonly cartService = inject(CartService);
   private readonly route = inject(ActivatedRoute);
   private readonly productService = inject(ProductService);
@@ -133,6 +135,45 @@ export class ProductDetail {
         'Unable to add product. Please check the available stock and cart quantity.'
       );
     }
+  }
+
+
+
+  // Get the complete product category hierarchy
+  getProductCategoryPath(product: Product): Category[] {
+
+    if (product.categoryId) {
+      return this.categoryService.getCategoryPath(
+        product.categoryId
+      );
+    }
+
+    // Backward compatibility for existing products
+    const categories = this.categoryService.getCategories();
+
+    const parentCategory = categories.find(
+      category => category.slug === product.category
+    );
+
+    if (!parentCategory) {
+      return [];
+    }
+
+    const subcategory = categories.find(
+      category =>
+        category.slug === product.subcategory &&
+        category.parentId === parentCategory.id
+    );
+
+    return this.categoryService.getCategoryPath(
+      subcategory?.id ?? parentCategory.id
+    );
+
+  }
+
+  // Get category navigation URL
+  getCategoryUrl(categoryId: string): string | null {
+    return this.categoryService.getCategoryUrl(categoryId);
   }
 
 

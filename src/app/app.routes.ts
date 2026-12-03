@@ -1,72 +1,80 @@
 
 import { Routes } from '@angular/router';
 
+// Reusable catalogue component loader
+const loadProductList = () =>
+  import('./features/catalog/product-list/product-list')
+    .then((m) => m.ProductList);
+
 export const routes: Routes = [
+
   // Homepage
   {
     path: '',
     pathMatch: 'full',
     title: 'Home | SEVENS Aquatics & Pets',
     loadComponent: () =>
-      import('./features/home/home').then((m) => m.Home),
+      import('./features/home/home')
+        .then((m) => m.Home),
   },
 
-  // Fish catalogue
+  // Backward compatibility - existing Fish URLs
   {
     path: 'fish',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    pathMatch: 'full',
+    redirectTo: 'livestock/fish',
   },
   {
     path: 'fish/:subcategory',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    pathMatch: 'full',
+    redirectTo: 'livestock/fish/:subcategory',
+  },
+
+  // Livestock catalogue
+  {
+    path: 'livestock',
+    loadComponent: loadProductList,
+  },
+  {
+    path: 'livestock/:subcategory',
+    loadComponent: loadProductList,
+  },
+  {
+    path: 'livestock/:subcategory/:variety',
+    loadComponent: loadProductList,
   },
 
   // Plants catalogue
   {
     path: 'plants',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
   {
     path: 'plants/:subcategory',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
 
   // Mosses catalogue
   {
     path: 'mosses',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
   {
     path: 'mosses/:subcategory',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
 
   // Supplies catalogue
   {
     path: 'supplies',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
   {
     path: 'supplies/:subcategory',
-    loadComponent: () =>
-      import('./features/catalog/product-list/product-list')
-        .then((m) => m.ProductList),
+    loadComponent: loadProductList,
   },
 
+  // Product details
   {
     path: 'products/:slug',
     loadComponent: () =>
@@ -74,7 +82,7 @@ export const routes: Routes = [
         .then((m) => m.ProductDetail),
   },
 
-
+  // Shopping Cart
   {
     path: 'cart',
     loadComponent: () =>
@@ -82,7 +90,7 @@ export const routes: Routes = [
         .then((m) => m.CartPage),
   },
 
-
+  // Checkout
   {
     path: 'checkout',
     loadComponent: () =>
@@ -95,4 +103,5 @@ export const routes: Routes = [
     path: '**',
     redirectTo: '',
   },
+
 ];
