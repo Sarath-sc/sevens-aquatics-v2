@@ -1,0 +1,588 @@
+
+<!-- SEVENS Aquatics - Campaign Details Page -->
+
+<main class="campaign-detail-page">
+
+  <div class="container">
+
+    @if (campaignState$ | async; as state) {
+
+      @switch (state.status) {
+
+        <!-- Loading State -->
+
+        @case ('loading') {
+
+          <div
+            class="campaign-loading"
+            role="status"
+            aria-busy="true"
+          >
+
+            <div class="campaign-banner-skeleton"></div>
+
+            <div class="product-grid">
+
+              @for (
+                item of skeletonItems;
+                track item
+              ) {
+
+                <app-product-card-skeleton />
+
+              }
+
+            </div>
+
+          </div>
+
+        }
+
+        <!-- Campaign Unavailable -->
+
+        @case ('empty') {
+
+          <div class="campaign-empty">
+
+            <span
+              class="state-icon"
+              aria-hidden="true"
+            >
+              🎁
+            </span>
+
+            <h1>Offer Unavailable</h1>
+
+            <p>
+              This promotional campaign may have expired,
+              been disabled or is no longer available.
+            </p>
+
+            <a
+              routerLink="/offers"
+              class="primary-button"
+            >
+
+              Explore Other Offers
+
+            </a>
+
+            <a
+              routerLink="/products"
+              class="secondary-button"
+            >
+
+              Browse All Products
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- Error State -->
+
+        @case ('error') {
+
+          <div class="campaign-error">
+
+            <span
+              class="state-icon"
+              aria-hidden="true"
+            >
+              ⚠
+            </span>
+
+            <h1>Unable to Load Offer</h1>
+
+            <p role="alert">
+
+              {{ state.message }}
+
+            </p>
+
+            <button
+              type="button"
+              class="primary-button"
+              (click)="retryCampaign()"
+            >
+
+              Try Again
+
+            </button>
+
+            <a
+              routerLink="/offers"
+              class="secondary-button"
+            >
+
+              Back to Offers
+
+            </a>
+
+          </div>
+
+        }
+
+        <!-- Success State -->
+
+        @case ('success') {
+
+          <!-- Breadcrumb Navigation -->
+
+          <nav
+            class="breadcrumbs"
+            aria-label="Breadcrumb"
+          >
+
+            <a routerLink="/">Home</a>
+
+            <span aria-hidden="true">/</span>
+
+            <a routerLink="/offers">Offers</a>
+
+            <span aria-hidden="true">/</span>
+
+            <span
+              class="current-breadcrumb"
+              aria-current="page"
+            >
+
+              {{ state.data.campaign.name }}
+
+            </span>
+
+          </nav>
+
+          <!-- Campaign Hero Banner -->
+
+          <section
+            class="campaign-hero"
+            aria-labelledby="campaign-title"
+          >
+
+            <!-- Default Background -->
+
+            <div
+              class="campaign-background"
+              aria-hidden="true"
+            ></div>
+
+            <!-- Desktop Campaign Image -->
+
+            @if (desktopImage(); as image) {
+
+              <img
+                class="campaign-hero-image desktop-image"
+                [src]="image"
+                [alt]="imageAlt()"
+                fetchpriority="high"
+                (error)="handleImageError(image)"
+              />
+
+            }
+
+            <!-- Mobile Campaign Image -->
+
+            @if (mobileImage(); as image) {
+
+              <img
+                class="campaign-hero-image mobile-image"
+                [src]="image"
+                [alt]="imageAlt()"
+                (error)="handleImageError(image)"
+              />
+
+            }
+
+            <!-- Image Overlay -->
+
+            <div
+              class="campaign-overlay"
+              aria-hidden="true"
+            ></div>
+
+            <!-- Campaign Content -->
+
+            <div class="campaign-hero-content">
+
+              <span class="campaign-badge">
+
+                SPECIAL PROMOTION
+
+              </span>
+
+              @if (state.data.campaign.subtitle) {
+
+                <span class="campaign-subtitle">
+
+                  {{ state.data.campaign.subtitle }}
+
+                </span>
+
+              }
+
+              <h1 id="campaign-title">
+
+                {{ state.data.campaign.title }}
+
+              </h1>
+
+              @if (state.data.campaign.description) {
+
+                <p class="campaign-description">
+
+                  {{ state.data.campaign.description }}
+
+                </p>
+
+              }
+
+              <!-- Expiry Information -->
+
+              @if (hasExpiryDate()) {
+
+                <div class="campaign-expiry">
+
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="10"
+                    ></circle>
+
+                    <path d="M12 6v6l4 2"></path>
+
+                  </svg>
+
+                  <span>
+
+                    Offer ends:
+                    {{ expiryDate() }} IST
+
+                  </span>
+
+                </div>
+
+              }
+
+              <!-- Campaign Product Counts -->
+
+              @if (
+                state.data.products.length > 0 ||
+                state.data.combos.length > 0
+              ) {
+
+                <div class="campaign-statistics">
+
+                  @if (state.data.products.length > 0) {
+
+                    <div class="campaign-stat">
+
+                      <strong>
+
+                        {{ state.data.products.length }}
+
+                      </strong>
+
+                      <span>
+
+                        {{
+                          state.data.products.length === 1
+                            ? 'Product'
+                            : 'Products'
+                        }}
+
+                      </span>
+
+                    </div>
+
+                  }
+
+                  @if (state.data.combos.length > 0) {
+
+                    <div class="campaign-stat">
+
+                      <strong>
+
+                        {{ state.data.combos.length }}
+
+                      </strong>
+
+                      <span>
+
+                        {{
+                          state.data.combos.length === 1
+                            ? 'Combo Offer'
+                            : 'Combo Offers'
+                        }}
+
+                      </span>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          </section>
+
+          <!-- Campaign Combo Offers -->
+
+          @if (state.data.combos.length > 0) {
+
+            <section
+              class="campaign-combos-section"
+              aria-labelledby="campaign-combos-title"
+            >
+
+              <div class="section-heading">
+
+                <span class="section-eyebrow">
+
+                  EXTRA VALUE, EXTRA SAVINGS
+
+                </span>
+
+                <h2 id="campaign-combos-title">
+
+                  Special Combo Offers
+
+                </h2>
+
+                <p>
+
+                  Discover combo offers included
+                  in this promotion.
+
+                </p>
+
+              </div>
+
+              <div class="section-results">
+
+                {{ state.data.combos.length }}
+
+                {{
+                  state.data.combos.length === 1
+                    ? 'combo offer'
+                    : 'combo offers'
+                }}
+
+              </div>
+
+              <div class="combo-grid">
+
+                @for (
+                  combo of state.data.combos;
+                  track combo.id
+                ) {
+
+                  <app-combo-card
+                    [combo]="combo"
+                    [showQuickAdd]="true"
+                  />
+
+                }
+
+              </div>
+
+            </section>
+
+          }
+
+          <!-- Campaign Products -->
+
+          @if (state.data.products.length > 0) {
+
+            <section
+              class="campaign-products-section"
+              aria-labelledby="campaign-products-title"
+            >
+
+              <div class="section-heading">
+
+                <span class="section-eyebrow">
+
+                  FEATURED COLLECTION
+
+                </span>
+
+                <h2 id="campaign-products-title">
+
+                  Featured Products
+
+                </h2>
+
+                <p>
+
+                  Explore the products selected
+                  for this promotional campaign.
+
+                </p>
+
+              </div>
+
+              <div class="section-results">
+
+                {{ state.data.products.length }}
+
+                {{
+                  state.data.products.length === 1
+                    ? 'product'
+                    : 'products'
+                }}
+
+              </div>
+
+              <div class="product-grid">
+
+                @for (
+                  product of state.data.products;
+                  track product.id
+                ) {
+
+                  <app-product-card
+                    [product]="product"
+                    [showQuickAdd]="true"
+                  />
+
+                }
+
+              </div>
+
+            </section>
+
+          }
+
+          <!-- No Assigned Products or Combos -->
+
+          @if (
+            state.data.products.length === 0 &&
+            state.data.combos.length === 0
+          ) {
+
+            <div class="campaign-no-items">
+
+              <span
+                class="state-icon"
+                aria-hidden="true"
+              >
+                🎁
+              </span>
+
+              <h2>Stay Tuned for More</h2>
+
+              <p>
+
+                There are currently no available
+                products or combos in this campaign.
+                Explore our other collections and offers.
+
+              </p>
+
+              <a
+                routerLink="/offers"
+                class="primary-button"
+              >
+
+                Explore Other Offers
+
+              </a>
+
+              <a
+                routerLink="/products"
+                class="secondary-button"
+              >
+
+                Browse All Products
+
+              </a>
+
+            </div>
+
+          }
+
+          <!-- Continue Shopping -->
+
+          <div class="continue-shopping">
+
+            <div class="continue-shopping-content">
+
+              <h2>Discover More at SEVENS</h2>
+
+              <p>
+
+                Explore our collection of livestock,
+                aquatic plants, mosses and aquarium supplies.
+
+              </p>
+
+            </div>
+
+            <div class="continue-shopping-actions">
+
+              <a
+                routerLink="/offers"
+                class="secondary-button"
+              >
+
+                View All Offers
+
+              </a>
+
+              <a
+                routerLink="/products"
+                class="primary-button"
+              >
+
+                Continue Shopping
+
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+
+                  <path d="M5 12h14"></path>
+
+                  <path d="m12 5 7 7-7 7"></path>
+
+                </svg>
+
+              </a>
+
+            </div>
+
+          </div>
+
+        }
+
+      }
+
+    }
+
+  </div>
+
+</main>

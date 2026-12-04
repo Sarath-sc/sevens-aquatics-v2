@@ -6,12 +6,15 @@ import {
   inject,
   signal,
 } from '@angular/core';
-
+import { CategorySection } from './category-section/category-section';
+import { FeaturedProducts } from './featured-products/featured-products';
+import { OfferBanner } from './offer-banner/offer-banner';
+import { ComboOffers } from './combo-offers/combo-offers';
 const SLIDE_INTERVAL_MS = 5000;
 
 @Component({
   selector: 'app-home',
-  imports: [],
+  imports: [CategorySection, FeaturedProducts, OfferBanner, ComboOffers],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

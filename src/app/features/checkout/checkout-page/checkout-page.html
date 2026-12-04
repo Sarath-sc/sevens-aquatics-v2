@@ -1,42 +1,97 @@
 
+<!-- SEVENS Aquatics - Checkout Page -->
+
 <section class="checkout-page">
+
   <div class="container">
 
     <!-- Breadcrumb -->
-    <nav class="checkout-breadcrumb" aria-label="Breadcrumb">
+
+    <nav
+      class="checkout-breadcrumb"
+      aria-label="Breadcrumb"
+    >
+
       <a routerLink="/">Home</a>
-      <span>›</span>
+
+      <span aria-hidden="true">›</span>
+
       <a routerLink="/cart">Shopping Cart</a>
-      <span>›</span>
+
+      <span aria-hidden="true">›</span>
+
       <span aria-current="page">Checkout</span>
+
     </nav>
 
+    <!-- Page Heading -->
+
     <div class="checkout-heading">
+
       <h1>Checkout</h1>
+
       <p>Complete your order through WhatsApp.</p>
+
     </div>
 
-    <!-- Empty Cart -->
-    @if (isEmpty()) {
+    <!-- Initial Cart Loading -->
+
+    @if (!isReady()) {
+
+      <div
+        class="checkout-initial-loading"
+        role="status"
+        aria-busy="true"
+      >
+
+        <div class="checkout-validation-spinner"></div>
+
+        <h2>Loading your cart...</h2>
+
+        <p>Please wait while we restore your items.</p>
+
+      </div>
+
+    } @else if (isEmpty()) {
+
+      <!-- Empty Cart -->
 
       <div class="empty-checkout">
-        <span class="empty-icon">🛒</span>
-        <h2>Your cart is empty</h2>
-        <p>Add products to your cart before checking out.</p>
 
-        <a routerLink="/" class="primary-button">
+        <span class="empty-icon" aria-hidden="true">
+          🛒
+        </span>
+
+        <h2>Your cart is empty</h2>
+
+        <p>
+          Add products or combo offers to your cart
+          before checking out.
+        </p>
+
+        <a
+          routerLink="/"
+          class="primary-button"
+        >
+
           Continue Shopping
+
         </a>
+
       </div>
 
     } @else {
 
       <!-- Checkout Progress -->
+
       <div class="checkout-progress">
 
         <div class="progress-step completed">
+
           <span class="step-number">✓</span>
+
           <span>Shopping Cart</span>
+
         </div>
 
         <span class="progress-line"></span>
@@ -46,8 +101,11 @@
           [class.active]="!preparedOrder()"
           [class.completed]="preparedOrder()"
         >
+
           <span class="step-number">2</span>
+
           <span>Delivery Details</span>
+
         </div>
 
         <span class="progress-line"></span>
@@ -56,17 +114,510 @@
           class="progress-step"
           [class.active]="preparedOrder()"
         >
+
           <span class="step-number">3</span>
+
           <span>Order Review</span>
+
         </div>
 
       </div>
+
+      <!-- Live Checkout Validation -->
+
+      @if (showValidationPanel()) {
+
+        <section
+          class="checkout-validation-panel"
+          [class.validation-loading]="
+            isValidating() || isPreparingOrder()
+          "
+          [class.validation-warning]="requiresReview()"
+          [class.validation-error]="hasValidationErrors()"
+          aria-labelledby="checkout-validation-title"
+        >
+
+          <!-- Validation Loading -->
+
+          @if (isValidating() || isPreparingOrder()) {
+
+            <div
+              class="checkout-validation-loading"
+              role="status"
+              aria-busy="true"
+            >
+
+              <div class="checkout-validation-spinner"></div>
+
+              <div>
+
+                <h3 id="checkout-validation-title">
+
+                  Verifying Your Order
+
+                </h3>
+
+                <p>
+
+                  Checking current prices, product availability,
+                  combo offers and available stock.
+
+                </p>
+
+              </div>
+
+            </div>
+
+          } @else {
+
+            <!-- Validation Status Heading -->
+
+            <div class="checkout-validation-heading">
+
+              <span
+                class="checkout-validation-icon"
+                aria-hidden="true"
+              >
+
+                @if (hasValidationErrors()) {
+
+                  ⚠
+
+                } @else if (requiresReview()) {
+
+                  !
+
+                } @else if (
+                  validationStatus() === 'valid'
+                ) {
+
+                  ✓
+
+                } @else {
+
+                  ↻
+
+                }
+
+              </span>
+
+              <div>
+
+                <h3 id="checkout-validation-title">
+
+                  @if (
+                    validationStatus() === 'error'
+                  ) {
+
+                    Unable to Verify Cart
+
+                  } @else if (
+                    requiresReview()
+                  ) {
+
+                    Cart Details Have Changed
+
+                  } @else if (
+                    mustReturnToCart()
+                  ) {
+
+                    Cart Issues Found
+
+                  } @else if (
+                    validationStatus() === 'valid'
+                  ) {
+
+                    Cart Information Updated
+
+                  } @else {
+
+                    Cart Verification Required
+
+                  }
+
+                </h3>
+
+                <p>
+
+                  @if (
+                    validationStatus() === 'error'
+                  ) {
+
+                    We could not verify the current prices
+                    and availability. Please try again.
+
+                  } @else if (
+                    requiresReview()
+                  ) {
+
+                    Please return to your cart and review
+                    the updated prices or combo contents.
+
+                  } @else if (
+                    mustReturnToCart()
+                  ) {
+
+                    Please resolve the availability or stock
+                    issues before continuing.
+
+                  } @else if (
+                    validationStatus() === 'valid'
+                  ) {
+
+                    Your cart has been checked against
+                    the current catalogue information.
+
+                  } @else {
+
+                    Your cart must be verified before
+                    preparing your order.
+
+                  }
+
+                </p>
+
+              </div>
+
+            </div>
+
+            <!-- Blocking Validation Issues -->
+
+            @if (blockingIssues().length > 0) {
+
+              <div class="checkout-validation-group">
+
+                <h4 class="validation-error-title">
+
+                  Issues to Resolve
+
+                </h4>
+
+                <ul class="checkout-validation-issues">
+
+                  @for (
+                    issue of blockingIssues();
+                    track $index
+                  ) {
+
+                    <li class="issue-error">
+
+                      <span aria-hidden="true">⚠</span>
+
+                      <div>
+
+                        @if (issue.itemName) {
+
+                          <strong>
+                            {{ issue.itemName }}
+                          </strong>
+
+                        }
+
+                        <p>{{ issue.message }}</p>
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Changes Requiring Review -->
+
+            @if (reviewIssues().length > 0) {
+
+              <div class="checkout-validation-group">
+
+                <h4 class="validation-warning-title">
+
+                  Changes Requiring Review
+
+                </h4>
+
+                <ul class="checkout-validation-issues">
+
+                  @for (
+                    issue of reviewIssues();
+                    track $index
+                  ) {
+
+                    <li class="issue-warning">
+
+                      <span aria-hidden="true">!</span>
+
+                      <div>
+
+                        @if (issue.itemName) {
+
+                          <strong>
+                            {{ issue.itemName }}
+                          </strong>
+
+                        }
+
+                        <p>{{ issue.message }}</p>
+
+                        @if (
+                          issue.previousPrice !== undefined &&
+                          issue.currentPrice !== undefined
+                        ) {
+
+                          <div class="checkout-price-change">
+
+                            <span class="previous-price">
+
+                              {{
+                                issue.previousPrice
+                                  | currency:'INR':'symbol':'1.0-2'
+                              }}
+
+                            </span>
+
+                            <span aria-hidden="true">→</span>
+
+                            <strong class="current-price">
+
+                              {{
+                                issue.currentPrice
+                                  | currency:'INR':'symbol':'1.0-2'
+                              }}
+
+                            </strong>
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Informational Updates -->
+
+            @if (informationalIssues().length > 0) {
+
+              <div class="checkout-validation-group">
+
+                <h4 class="validation-info-title">
+
+                  Catalogue Updates
+
+                </h4>
+
+                <ul class="checkout-validation-issues">
+
+                  @for (
+                    issue of informationalIssues();
+                    track $index
+                  ) {
+
+                    <li class="issue-info">
+
+                      <span aria-hidden="true">ⓘ</span>
+
+                      <div>
+
+                        <p>{{ issue.message }}</p>
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Proposed Price Summary -->
+
+            @if (
+              requiresReview() &&
+              validationPricing();
+              as pricing
+            ) {
+
+              <div class="checkout-validation-pricing">
+
+                <h4>Proposed Cart Changes</h4>
+
+                <div class="validation-price-row">
+
+                  <span>Previous Subtotal</span>
+
+                  <strong>
+
+                    {{
+                      pricing.previousSubtotal
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                  </strong>
+
+                </div>
+
+                <div class="validation-price-row">
+
+                  <span>Updated Subtotal</span>
+
+                  <strong class="current-price">
+
+                    {{
+                      pricing.currentSubtotal
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                  </strong>
+
+                </div>
+
+                @if (
+                  pricing.previousSavings !==
+                  pricing.currentSavings
+                ) {
+
+                  <div class="validation-price-row">
+
+                    <span>Updated Combo Savings</span>
+
+                    <strong class="updated-savings">
+
+                      {{
+                        pricing.currentSavings
+                          | currency:'INR':'symbol':'1.0-2'
+                      }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                <p class="validation-pricing-note">
+
+                  Return to your cart to review and accept
+                  these changes. Delivery and packing charges
+                  are not included in this comparison.
+
+                </p>
+
+              </div>
+
+            }
+
+            <!-- Validation Actions -->
+
+            <div class="checkout-validation-actions">
+
+              @if (mustReturnToCart()) {
+
+                <a
+                  routerLink="/cart"
+                  class="validation-cart-button"
+                >
+
+                  ← Return to Cart
+
+                </a>
+
+              }
+
+              <button
+                type="button"
+                class="validation-retry-button"
+                [disabled]="
+                  isValidating() || isPreparingOrder()
+                "
+                (click)="retryValidation()"
+              >
+
+                Verify Cart Again
+
+              </button>
+
+            </div>
+
+          }
+
+        </section>
+
+      }
+
+      <!-- Shared Inventory Warning -->
+
+      @if (
+        hasInventoryIssues() &&
+        !isValidating() &&
+        !isPreparingOrder()
+      ) {
+
+        <div class="checkout-error" role="alert">
+
+          <p>
+
+            Some products or combos exceed available stock.
+            Please adjust your cart before continuing.
+
+          </p>
+
+          <a
+            routerLink="/cart"
+            class="secondary-button"
+          >
+
+            Return to Cart
+
+          </a>
+
+        </div>
+
+      }
+
+      <!-- Verified Cart Status -->
+
+      @if (canCheckout()) {
+
+        <div
+          class="checkout-verified-status"
+          role="status"
+        >
+
+          <span aria-hidden="true">✓</span>
+
+          <span>
+
+            Cart verified successfully
+
+          </span>
+
+        </div>
+
+      }
+
+      <!-- Main Checkout Layout -->
 
       <div class="checkout-layout">
 
         <div class="checkout-content">
 
           @if (!preparedOrder()) {
+
+            <!-- Customer Checkout Form -->
 
             <form
               [formGroup]="checkoutForm"
@@ -76,16 +627,27 @@
             >
 
               <!-- Contact Information -->
+
               <div class="checkout-card">
 
                 <h2>Contact Information</h2>
+
                 <p class="section-description">
-                  Enter your contact details for order communication.
+
+                  Enter your contact details for
+                  order communication.
+
                 </p>
+
+                <!-- Full Name -->
 
                 <div class="form-group">
 
-                  <label for="fullName">Full Name *</label>
+                  <label for="fullName">
+
+                    Full Name *
+
+                  </label>
 
                   <input
                     id="fullName"
@@ -98,24 +660,36 @@
                   />
 
                   @if (isFieldInvalid('fullName')) {
+
                     <span class="field-error">
+
                       Please enter a valid full name.
+
                     </span>
+
                   }
 
                 </div>
 
                 <div class="form-grid">
 
+                  <!-- Mobile Number -->
+
                   <div class="form-group">
 
                     <label for="mobileNumber">
+
                       Mobile / WhatsApp Number *
+
                     </label>
 
                     <div class="phone-input">
 
-                      <span class="country-code">+91</span>
+                      <span class="country-code">
+
+                        +91
+
+                      </span>
 
                       <input
                         id="mobileNumber"
@@ -125,28 +699,44 @@
                         placeholder="10-digit mobile number"
                         autocomplete="tel-national"
                         maxlength="10"
-                        [class.invalid]="isFieldInvalid('mobileNumber')"
+                        [class.invalid]="
+                          isFieldInvalid('mobileNumber')
+                        "
                       />
 
                     </div>
 
-                    @if (isFieldInvalid('mobileNumber')) {
+                    @if (
+                      isFieldInvalid('mobileNumber')
+                    ) {
+
                       <span class="field-error">
+
                         Enter a valid 10-digit mobile number.
+
                       </span>
+
                     }
 
                   </div>
 
+                  <!-- Alternative Mobile Number -->
+
                   <div class="form-group">
 
                     <label for="alternativeMobile">
+
                       Alternative Mobile Number
+
                     </label>
 
                     <div class="phone-input">
 
-                      <span class="country-code">+91</span>
+                      <span class="country-code">
+
+                        +91
+
+                      </span>
 
                       <input
                         id="alternativeMobile"
@@ -155,15 +745,23 @@
                         formControlName="alternativeMobile"
                         placeholder="Optional"
                         maxlength="10"
-                        [class.invalid]="isFieldInvalid('alternativeMobile')"
+                        [class.invalid]="
+                          isFieldInvalid('alternativeMobile')
+                        "
                       />
 
                     </div>
 
-                    @if (isFieldInvalid('alternativeMobile')) {
+                    @if (
+                      isFieldInvalid('alternativeMobile')
+                    ) {
+
                       <span class="field-error">
+
                         Enter a valid mobile number.
+
                       </span>
+
                     }
 
                   </div>
@@ -173,19 +771,27 @@
               </div>
 
               <!-- Delivery Address -->
+
               <div class="checkout-card">
 
                 <h2>Delivery Address</h2>
 
                 <p class="section-description">
+
                   Enter your PIN code to automatically fetch
                   available address information.
+
                 </p>
 
                 <!-- PIN Code -->
+
                 <div class="form-group">
 
-                  <label for="pincode">PIN Code *</label>
+                  <label for="pincode">
+
+                    PIN Code *
+
+                  </label>
 
                   <input
                     id="pincode"
@@ -199,30 +805,50 @@
                   />
 
                   @if (isFieldInvalid('pincode')) {
+
                     <span class="field-error">
+
                       Enter a valid 6-digit PIN code.
+
                     </span>
+
                   }
 
-                  <div class="pincode-status" aria-live="polite">
+                  <div
+                    class="pincode-status"
+                    aria-live="polite"
+                  >
 
                     @if (pincodeLoading()) {
+
                       <div class="lookup-loading">
+
                         <span class="loading-spinner"></span>
+
                         Fetching address details...
+
                       </div>
+
                     }
 
                     @if (pincodeMessage()) {
+
                       <span class="lookup-success">
+
                         ✓ {{ pincodeMessage() }}
+
                       </span>
+
                     }
 
                     @if (pincodeError()) {
+
                       <span class="lookup-warning">
+
                         {{ pincodeError() }}
+
                       </span>
+
                     }
 
                   </div>
@@ -232,9 +858,14 @@
                 <div class="form-grid">
 
                   <!-- State Dropdown -->
+
                   <div class="form-group">
 
-                    <label for="state">State *</label>
+                    <label for="state">
+
+                      State *
+
+                    </label>
 
                     <select
                       id="state"
@@ -243,28 +874,48 @@
                       [class.invalid]="isFieldInvalid('state')"
                     >
 
-                      <option value="">Select your state</option>
+                      <option value="">
 
-                      @for (state of states; track state) {
+                        Select your state
+
+                      </option>
+
+                      @for (
+                        state of states;
+                        track state
+                      ) {
+
                         <option [value]="state">
+
                           {{ state }}
+
                         </option>
+
                       }
 
                     </select>
 
                     @if (isFieldInvalid('state')) {
+
                       <span class="field-error">
+
                         Please select your state.
+
                       </span>
+
                     }
 
                   </div>
 
                   <!-- District -->
+
                   <div class="form-group">
 
-                    <label for="district">District *</label>
+                    <label for="district">
+
+                      District *
+
+                    </label>
 
                     <input
                       id="district"
@@ -272,21 +923,32 @@
                       formControlName="district"
                       placeholder="Enter district"
                       maxlength="100"
-                      [class.invalid]="isFieldInvalid('district')"
+                      [class.invalid]="
+                        isFieldInvalid('district')
+                      "
                     />
 
                     @if (isFieldInvalid('district')) {
+
                       <span class="field-error">
+
                         Please enter your district.
+
                       </span>
+
                     }
 
                   </div>
 
                   <!-- City -->
+
                   <div class="form-group">
 
-                    <label for="city">City / Town *</label>
+                    <label for="city">
+
+                      City / Town *
+
+                    </label>
 
                     <input
                       id="city"
@@ -299,17 +961,26 @@
                     />
 
                     @if (isFieldInvalid('city')) {
+
                       <span class="field-error">
+
                         Please enter your city or town.
+
                       </span>
+
                     }
 
                   </div>
 
                   <!-- Post Office -->
+
                   <div class="form-group">
 
-                    <label for="postOffice">Post Office</label>
+                    <label for="postOffice">
+
+                      Post Office
+
+                    </label>
 
                     @if (postOffices().length > 0) {
 
@@ -318,12 +989,23 @@
                         formControlName="postOffice"
                       >
 
-                        <option value="">Select post office</option>
+                        <option value="">
 
-                        @for (office of postOffices(); track office) {
+                          Select post office
+
+                        </option>
+
+                        @for (
+                          office of postOffices();
+                          track office
+                        ) {
+
                           <option [value]="office">
+
                             {{ office }}
+
                           </option>
+
                         }
 
                       </select>
@@ -345,9 +1027,14 @@
                 </div>
 
                 <!-- Full Address -->
+
                 <div class="form-group">
 
-                  <label for="address">Full Delivery Address *</label>
+                  <label for="address">
+
+                    Full Delivery Address *
+
+                  </label>
 
                   <textarea
                     id="address"
@@ -360,17 +1047,26 @@
                   ></textarea>
 
                   @if (isFieldInvalid('address')) {
+
                     <span class="field-error">
+
                       Please enter your complete delivery address.
+
                     </span>
+
                   }
 
                 </div>
 
                 <!-- Landmark -->
+
                 <div class="form-group">
 
-                  <label for="landmark">Landmark</label>
+                  <label for="landmark">
+
+                    Landmark
+
+                  </label>
 
                   <input
                     id="landmark"
@@ -385,13 +1081,20 @@
               </div>
 
               <!-- Additional Information -->
+
               <div class="checkout-card">
 
                 <h2>Additional Information</h2>
 
+                <!-- Order Notes -->
+
                 <div class="form-group">
 
-                  <label for="orderNotes">Order Notes</label>
+                  <label for="orderNotes">
+
+                    Order Notes
+
+                  </label>
 
                   <textarea
                     id="orderNotes"
@@ -403,6 +1106,8 @@
 
                 </div>
 
+                <!-- Customer Consent -->
+
                 <label class="consent-label">
 
                   <input
@@ -411,73 +1116,150 @@
                   />
 
                   <span>
+
                     I agree to share my contact, delivery and order
                     details with SEVENS Aquatics &amp; Pets through
                     WhatsApp for order processing.
+
                   </span>
 
                 </label>
 
                 @if (isFieldInvalid('consent')) {
+
                   <span class="field-error">
+
                     Your consent is required to continue.
+
                   </span>
+
                 }
 
               </div>
 
+              <!-- Checkout Error -->
+
               @if (checkoutError()) {
+
                 <div class="checkout-error" role="alert">
+
                   {{ checkoutError() }}
+
                 </div>
+
               }
+
+              <!-- Checkout Form Actions -->
 
               <div class="form-actions">
 
-                <a routerLink="/cart" class="secondary-button">
+                <a
+                  routerLink="/cart"
+                  class="secondary-button"
+                >
+
                   ← Back to Cart
+
                 </a>
 
                 <button
                   type="submit"
                   class="primary-button"
-                  [disabled]="pincodeLoading()"
+                  [disabled]="
+                    pincodeLoading() ||
+                    !canCheckout() ||
+                    isPreparingOrder()
+                  "
                 >
-                  Review Order →
+
+                  @if (isPreparingOrder()) {
+
+                    <span class="checkout-validation-spinner small-spinner"></span>
+
+                  }
+
+                  {{ reviewOrderButtonLabel() }}
+
                 </button>
 
               </div>
+
+              <!-- Checkout Restriction Message -->
+
+              @if (
+                !canCheckout() &&
+                !isValidating() &&
+                !isPreparingOrder()
+              ) {
+
+                <p
+                  class="checkout-validation-note"
+                  role="status"
+                >
+
+                  @if (mustReturnToCart()) {
+
+                    Please resolve the pending cart issues
+                    before reviewing your order.
+
+                  } @else {
+
+                    Your cart must be verified before continuing.
+
+                  }
+
+                </p>
+
+              }
 
             </form>
 
           } @else if (preparedOrder(); as order) {
 
             <!-- Order Review -->
+
             <div class="checkout-card order-review">
 
               <div class="review-heading">
 
                 <div>
+
                   <h2>Review Your Order</h2>
+
                   <p class="section-description">
+
                     Verify your details before continuing.
+
                   </p>
+
                 </div>
 
                 <button
                   type="button"
                   class="secondary-button"
+                  [disabled]="
+                    isPreparingOrder() || isValidating()
+                  "
                   (click)="editDetails()"
                 >
+
                   Edit Details
+
                 </button>
 
               </div>
 
+              <!-- Order Reference -->
+
               <div class="order-reference">
+
                 <span>Order Reference</span>
+
                 <strong>{{ order.orderId }}</strong>
+
               </div>
+
+              <!-- Contact Information -->
 
               <div class="review-section">
 
@@ -488,10 +1270,18 @@
                 <p>+91 {{ order.customer.mobileNumber }}</p>
 
                 @if (order.customer.alternativeMobile) {
-                  <p>+91 {{ order.customer.alternativeMobile }}</p>
+
+                  <p>
+
+                    +91 {{ order.customer.alternativeMobile }}
+
+                  </p>
+
                 }
 
               </div>
+
+              <!-- Delivery Address -->
 
               <div class="review-section">
 
@@ -500,24 +1290,38 @@
                 <p>{{ order.customer.address }}</p>
 
                 @if (order.customer.landmark) {
-                  <p>Landmark: {{ order.customer.landmark }}</p>
+
+                  <p>
+
+                    Landmark: {{ order.customer.landmark }}
+
+                  </p>
+
                 }
 
                 @if (order.customer.postOffice) {
+
                   <p>{{ order.customer.postOffice }}</p>
+
                 }
 
                 <p>
+
                   {{ order.customer.city }},
                   {{ order.customer.district }}
+
                 </p>
 
                 <p>
+
                   {{ order.customer.state }} -
                   {{ order.customer.pincode }}
+
                 </p>
 
               </div>
+
+              <!-- Order Notes -->
 
               @if (order.customer.orderNotes) {
 
@@ -534,74 +1338,207 @@
             </div>
 
             <!-- WhatsApp Checkout -->
+
             <div class="checkout-card whatsapp-checkout">
 
               <h2>Complete Your Order</h2>
 
               <p class="section-description">
-                Open WhatsApp and send the prepared order message
-                to SEVENS Aquatics &amp; Pets.
+
+                Open WhatsApp and send the prepared order
+                message to SEVENS Aquatics &amp; Pets.
+
               </p>
 
-              @if (whatsappUrl(); as url) {
+              <!-- Final Validation Information -->
 
-                <a
+              <div class="final-validation-notice">
+
+                <span aria-hidden="true">✓</span>
+
+                <p>
+
+                  Your cart will be checked again before
+                  continuing to WhatsApp.
+
+                </p>
+
+              </div>
+
+              <!-- WhatsApp Button -->
+
+              @if (whatsappConfigured) {
+
+                <button
+                  type="button"
                   class="whatsapp-button"
-                  [href]="url"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  [disabled]="
+                    !isPreparedOrderValid() ||
+                    isValidating() ||
+                    isPreparingOrder()
+                  "
+                  (click)="openWhatsApp()"
                 >
-                  Continue to WhatsApp ↗
-                </a>
+
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+
+                    <path
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8
+                      8.5 8.5 0 0 1-7.6 4.7
+                      8.38 8.38 0 0 1-3.8-.9
+                      L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8
+                      8.5 8.5 0 0 1 4.7-7.6
+                      8.38 8.38 0 0 1 3.8-.9h.5
+                      a8.48 8.48 0 0 1 8 8v.5z"
+                    ></path>
+
+                  </svg>
+
+                  @if (
+                    isPreparingOrder() ||
+                    isValidating()
+                  ) {
+
+                    Verifying Order...
+
+                  } @else {
+
+                    Continue to WhatsApp ↗
+
+                  }
+
+                </button>
 
               } @else {
 
                 <div class="lookup-warning">
+
                   WhatsApp ordering is currently unavailable.
-                  Please try again later.
+                  Please copy your order details manually.
+
                 </div>
 
               }
 
+              <!-- Copy Order Details -->
+
               <button
                 type="button"
                 class="secondary-button"
+                [disabled]="
+                  !isPreparedOrderValid() ||
+                  isValidating() ||
+                  isPreparingOrder()
+                "
                 (click)="copyOrderDetails()"
               >
+
                 Copy Order Details
+
               </button>
 
-              @if (copyMessage()) {
-                <p class="copy-message" role="status">
-                  {{ copyMessage() }}
-                </p>
+              <!-- Checkout Error -->
+
+              @if (checkoutError()) {
+
+                <div
+                  class="checkout-error"
+                  role="alert"
+                >
+
+                  {{ checkoutError() }}
+
+                </div>
+
               }
 
-              <details class="order-message-preview">
+              <!-- Copy Feedback -->
 
-                <summary>View complete order message</summary>
+              @if (copyMessage()) {
 
-                <pre>{{ orderMessage() }}</pre>
+                <p
+                  class="copy-message"
+                  role="status"
+                >
 
-              </details>
+                  {{ copyMessage() }}
+
+                </p>
+
+              }
+
+              <!-- Manual Order Message Preview -->
+
+              @if (isPreparedOrderValid()) {
+
+                <details class="order-message-preview">
+
+                  <summary>
+
+                    View complete order message
+
+                  </summary>
+
+                  <pre>{{ orderMessage() }}</pre>
+
+                </details>
+
+              }
+
+              <!-- Checkout Notice -->
 
               <div class="checkout-notice">
 
-                <strong>Having trouble opening WhatsApp?</strong>
+                <strong>
+
+                  Having trouble opening WhatsApp?
+
+                </strong>
 
                 <p>
-                  You can retry using the button above or copy
-                  your order details and send them manually.
-                  Keep this page open to preserve your delivery details.
+
+                  You can retry using the button above or
+                  copy your order details and send them
+                  manually.
+
                 </p>
 
                 <p>
+
+                  WhatsApp may open in the current tab.
+                  Copy your order details before continuing
+                  if you wish to keep a separate copy.
+
+                </p>
+
+                <p>
+
                   Your cart will not be cleared automatically.
+
                 </p>
 
                 <p>
+
+                  Product stock is not reserved automatically
+                  when you open WhatsApp.
+
+                </p>
+
+                <p>
+
                   Your order is not confirmed until our team
                   responds through WhatsApp.
+
                 </p>
 
               </div>
@@ -613,9 +1550,82 @@
         </div>
 
         <!-- Order Summary -->
+
         <aside class="order-summary">
 
           <h2>Order Summary</h2>
+
+          <!-- Summary Validation Status -->
+
+          <div
+            class="checkout-summary-validation"
+            [class.summary-validation-valid]="
+              canCheckout()
+            "
+            [class.summary-validation-warning]="
+              requiresReview()
+            "
+            [class.summary-validation-error]="
+              hasValidationErrors()
+            "
+            role="status"
+          >
+
+            @if (
+              isValidating() || isPreparingOrder()
+            ) {
+
+              <span class="checkout-validation-spinner small-spinner"></span>
+
+              <span>
+
+                Checking prices and stock
+
+              </span>
+
+            } @else if (
+              canCheckout()
+            ) {
+
+              <span aria-hidden="true">✓</span>
+
+              <span>Cart verified</span>
+
+            } @else if (
+              validationStatus() === 'error'
+            ) {
+
+              <span aria-hidden="true">⚠</span>
+
+              <span>Verification failed</span>
+
+            } @else if (
+              requiresReview()
+            ) {
+
+              <span aria-hidden="true">!</span>
+
+              <span>Cart review required</span>
+
+            } @else if (
+              mustReturnToCart()
+            ) {
+
+              <span aria-hidden="true">⚠</span>
+
+              <span>Cart issues require attention</span>
+
+            } @else {
+
+              <span aria-hidden="true">↻</span>
+
+              <span>Cart verification required</span>
+
+            }
+
+          </div>
+
+          <!-- Ordered Products -->
 
           <div class="summary-products">
 
@@ -626,31 +1636,131 @@
 
               <div class="summary-product">
 
+                <!-- Item Image -->
+
                 @if (item.imageUrl) {
 
                   <img
                     [src]="item.imageUrl"
                     [alt]="item.name"
                     loading="lazy"
+                    decoding="async"
                   />
 
                 } @else {
 
-                  <div class="summary-image-placeholder">🐠</div>
+                  <div class="summary-image-placeholder">
+
+                    @if (item.itemType === 'combo') {
+
+                      <span aria-hidden="true">🎁</span>
+
+                    } @else {
+
+                      <span aria-hidden="true">🐠</span>
+
+                    }
+
+                  </div>
 
                 }
 
+                <!-- Item Information -->
+
                 <div class="summary-product-info">
+
+                  @if (item.itemType === 'combo') {
+
+                    <span class="checkout-combo-badge">
+
+                      COMBO OFFER
+
+                    </span>
+
+                  }
 
                   <h3>{{ item.name }}</h3>
 
-                  <span>Qty: {{ item.quantity }}</span>
+                  <span>
+
+                    Qty: {{ item.quantity }}
+
+                  </span>
+
+                  <!-- Combo Breakdown -->
+
+                  @if (item.itemType === 'combo') {
+
+                    <div class="checkout-combo-components">
+
+                      <span class="combo-includes-title">
+
+                        Total products included:
+
+                      </span>
+
+                      <ul>
+
+                        @for (
+                          component of item.comboItems ?? [];
+                          track $index
+                        ) {
+
+                          <li>
+
+                            <span>
+
+                              {{ component.name }}
+
+                            </span>
+
+                            <strong>
+
+                              × {{
+                                component.quantity *
+                                item.quantity
+                              }}
+
+                            </strong>
+
+                          </li>
+
+                        }
+
+                      </ul>
+
+                    </div>
+
+                    <!-- Item Combo Savings -->
+
+                    @if (getItemSavings(item) > 0) {
+
+                      <span class="checkout-combo-savings">
+
+                        You save
+
+                        {{
+                          getItemSavings(item)
+                            | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                      </span>
+
+                    }
+
+                  }
 
                 </div>
 
+                <!-- Item Subtotal -->
+
                 <strong>
-                  {{ item.price * item.quantity
-                    | currency:'INR':'symbol':'1.0-2' }}
+
+                  {{
+                    item.price * item.quantity
+                      | currency:'INR':'symbol':'1.0-2'
+                  }}
+
                 </strong>
 
               </div>
@@ -659,28 +1769,126 @@
 
           </div>
 
-          @let charges = preparedOrder()?.charges ?? orderCharges();
+          <!-- Current or Prepared Order Charges -->
+
+          @let charges =
+            preparedOrder()?.charges ?? orderCharges();
+
+          <!-- Total Items -->
 
           <div class="summary-row">
 
             <span>Total Items</span>
 
             <strong>
+
               {{ preparedOrder()?.totalQuantity ?? cartCount() }}
+
             </strong>
 
           </div>
+
+          <!-- Individual and Combo Quantities -->
+
+          @if (comboCount() > 0) {
+
+            <div class="summary-row">
+
+              <span>Individual Products</span>
+
+              <strong>
+
+                {{ individualProductCount() }}
+
+              </strong>
+
+            </div>
+
+            <div class="summary-row">
+
+              <span>Combo Offers</span>
+
+              <strong>{{ comboCount() }}</strong>
+
+            </div>
+
+          }
+
+          <!-- Total Combo Savings -->
+
+          @if (totalSavings() > 0) {
+
+            <div class="checkout-total-savings">
+
+              <span>Total Combo Savings</span>
+
+              <strong>
+
+                {{
+                  totalSavings()
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          <!-- Product Subtotal -->
 
           <div class="summary-row">
 
             <span>Product Subtotal</span>
 
             <strong>
-              {{ charges.productSubtotal
-                | currency:'INR':'symbol':'1.0-2' }}
+
+              {{
+                charges.productSubtotal
+                  | currency:'INR':'symbol':'1.0-2'
+              }}
+
             </strong>
 
           </div>
+
+          <!-- Proposed Updated Subtotal -->
+
+          @if (
+            requiresReview() &&
+            validationPricing();
+            as pricing
+          ) {
+
+            @if (
+              pricing.currentSubtotal !==
+              pricing.previousSubtotal
+            ) {
+
+              <div class="checkout-proposed-subtotal">
+
+                <span>
+
+                  Proposed Updated Subtotal
+
+                </span>
+
+                <strong>
+
+                  {{
+                    pricing.currentSubtotal
+                      | currency:'INR':'symbol':'1.0-2'
+                  }}
+
+                </strong>
+
+              </div>
+
+            }
+
+          }
+
+          <!-- Delivery Charge -->
 
           <div class="summary-row">
 
@@ -689,19 +1897,27 @@
             @if (charges.deliveryCharge === null) {
 
               <span class="pending-charge">
+
                 To be confirmed
+
               </span>
 
             } @else {
 
               <strong>
-                {{ charges.deliveryCharge
-                  | currency:'INR':'symbol':'1.0-2' }}
+
+                {{
+                  charges.deliveryCharge
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
               </strong>
 
             }
 
           </div>
+
+          <!-- Packing Charge -->
 
           <div class="summary-row">
 
@@ -710,52 +1926,137 @@
             @if (charges.packingCharge === null) {
 
               <span class="pending-charge">
+
                 To be confirmed
+
               </span>
 
             } @else {
 
               <strong>
-                {{ charges.packingCharge
-                  | currency:'INR':'symbol':'1.0-2' }}
+
+                {{
+                  charges.packingCharge
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
               </strong>
 
             }
 
           </div>
 
+          <!-- Estimated Total -->
+
           <div class="summary-total">
 
             <span>
-              {{ charges.requiresManualConfirmation
-                ? 'Current Known Total'
-                : 'Estimated Total' }}
+
+              {{
+                charges.requiresManualConfirmation
+                  ? 'Current Known Total'
+                  : 'Estimated Total'
+              }}
+
             </span>
 
             <strong>
-              {{ charges.estimatedTotal
-                | currency:'INR':'symbol':'1.0-2' }}
+
+              {{
+                charges.estimatedTotal
+                  | currency:'INR':'symbol':'1.0-2'
+              }}
+
             </strong>
 
           </div>
 
+          <!-- Manual Charge Confirmation -->
+
           @if (charges.requiresManualConfirmation) {
 
             <p class="summary-note">
+
               Pending delivery or packing charges will be
               confirmed through WhatsApp.
+
             </p>
 
           }
 
+          <!-- Checkout Validation Restriction -->
+
+          @if (
+            mustReturnToCart() &&
+            !isValidating() &&
+            !isPreparingOrder()
+          ) {
+
+            <div class="checkout-summary-warning">
+
+              <p>
+
+                Please review your cart and resolve the
+                pending issues before placing your order.
+
+              </p>
+
+              <a
+                routerLink="/cart"
+                class="secondary-button"
+              >
+
+                Return to Cart
+
+              </a>
+
+            </div>
+
+          } @else if (
+            validationStatus() === 'error' &&
+            !isValidating() &&
+            !isPreparingOrder()
+          ) {
+
+            <div class="checkout-summary-warning">
+
+              <p>
+
+                Cart verification failed.
+                Please try again.
+
+              </p>
+
+              <button
+                type="button"
+                class="validation-retry-button"
+                (click)="retryValidation()"
+              >
+
+                Verify Cart Again
+
+              </button>
+
+            </div>
+
+          }
+
+          <!-- Payment Information -->
+
           <div class="payment-notice">
 
-            <strong>No Online Payment Required</strong>
+            <strong>
+
+              No Online Payment Required
+
+            </strong>
 
             <p>
+
               Product availability, delivery eligibility
               and payment details will be confirmed
               by our team.
+
             </p>
 
           </div>
@@ -767,5 +2068,5 @@
     }
 
   </div>
+
 </section>
-ஃ

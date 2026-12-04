@@ -1,0 +1,126 @@
+
+<!-- SEVENS Aquatics - Featured Products -->
+
+@if (productState$ | async; as state) {
+
+  @if (state.status !== 'empty') {
+
+    <section
+      class="featured-section"
+      aria-labelledby="featured-section-title"
+    >
+
+      <div class="container">
+
+        <!-- Section Heading -->
+        <div class="section-header">
+
+          <div class="section-heading">
+
+            <span class="section-eyebrow">
+              HANDPICKED FOR YOU
+            </span>
+
+            <h2 id="featured-section-title">
+              Featured Products
+            </h2>
+
+            <p>
+              Discover our featured aquarium collection
+            </p>
+
+          </div>
+
+          <a
+            routerLink="/products"
+            class="view-all-button"
+          >
+
+            View All Products
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+
+          </a>
+
+        </div>
+
+        <!-- Product Loading State -->
+        @switch (state.status) {
+
+          @case ('loading') {
+
+            <div
+              class="featured-grid"
+              aria-busy="true"
+            >
+
+              @for (item of [1, 2, 3, 4]; track item) {
+                <app-product-card-skeleton />
+              }
+
+            </div>
+
+          }
+
+          <!-- Available Featured Products -->
+          @case ('success') {
+
+            <div class="featured-grid">
+
+              @for (product of state.data; track product.id) {
+
+                <app-product-card
+                  [product]="product"
+                />
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Error State -->
+          @case ('error') {
+
+            <div class="featured-error">
+
+              <h3>Unable to load featured products</h3>
+
+              <p role="alert">
+                {{ state.message }}
+              </p>
+
+              <button
+                type="button"
+                class="retry-button"
+                (click)="retryProducts()"
+              >
+                Try Again
+              </button>
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+}

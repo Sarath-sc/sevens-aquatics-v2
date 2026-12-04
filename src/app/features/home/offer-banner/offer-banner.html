@@ -1,0 +1,189 @@
+<!-- SEVENS Aquatics - Seasonal Promotional Banner -->
+
+@if (currentBanner(); as banner) {
+
+<section class="offer-section" aria-label="Special offers and promotions">
+
+    <div class="container">
+
+        <div class="offer-slider" (mouseenter)="setHovered(true)" (mouseleave)="setHovered(false)"
+            (focusin)="setFocused(true)" (focusout)="setFocused(false)">
+
+            <div class="offer-banner">
+
+                <!-- Desktop Banner Image -->
+                @if (desktopImage(); as image) {
+
+                <img class="banner-image desktop-image" [src]="image" [alt]="banner.imageAlt || banner.title"
+                    loading="lazy" decoding="async" (error)="handleImageError(image)" />
+
+                }
+
+                <!-- Mobile Banner Image -->
+                @if (mobileImage(); as image) {
+
+                <img class="banner-image mobile-image" [src]="image" [alt]="banner.imageAlt || banner.title"
+                    loading="lazy" decoding="async" (error)="handleImageError(image)" />
+
+                }
+
+                <!-- Background Overlay -->
+                <div class="banner-overlay"></div>
+
+                <!-- Campaign Content -->
+                <div class="banner-content">
+
+                    @if (banner.subtitle) {
+
+                    <span class="banner-eyebrow">
+                        {{ banner.subtitle }}
+                    </span>
+
+                    }
+
+                    <h2 class="banner-title">
+                        {{ banner.title }}
+                    </h2>
+
+                    @if (banner.description) {
+
+                    <p class="banner-description">
+                        {{ banner.description }}
+                    </p>
+
+                    }
+
+                    <!-- Optional Countdown Timer -->
+                    @if (countdown(); as time) {
+
+                    <div class="countdown-wrapper">
+
+                        <span class="countdown-heading">
+                            Offer ends in
+                        </span>
+
+                        <div class="countdown-grid" role="timer" aria-live="off">
+
+                            <div class="countdown-item">
+                                <strong>{{ formatTime(time.days) }}</strong>
+                                <span>Days</span>
+                            </div>
+
+                            <div class="countdown-item">
+                                <strong>{{ formatTime(time.hours) }}</strong>
+                                <span>Hours</span>
+                            </div>
+
+                            <div class="countdown-item">
+                                <strong>{{ formatTime(time.minutes) }}</strong>
+                                <span>Min</span>
+                            </div>
+
+                            <div class="countdown-item">
+                                <strong>{{ formatTime(time.seconds) }}</strong>
+                                <span>Sec</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    }
+
+                    <!-- Campaign Action Button -->
+                    @if (banner.buttonText && banner.buttonUrl) {
+
+                    <a class="offer-button" [routerLink]="banner.buttonUrl">
+
+                        {{ banner.buttonText }}
+
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+
+                    </a>
+
+                    }
+
+                </div>
+
+                <!-- Previous and Next Buttons -->
+                @if (hasMultipleBanners()) {
+
+                <button type="button" class="slider-arrow previous-arrow" aria-label="Previous offer"
+                    (click)="previousBanner()">
+
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
+                    </svg>
+
+                </button>
+
+                <button type="button" class="slider-arrow next-arrow" aria-label="Next offer" (click)="nextBanner()">
+
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+
+                </button>
+
+                }
+
+            </div>
+
+            <!-- Slider Controls -->
+            @if (hasMultipleBanners()) {
+
+            <div class="slider-controls">
+
+                <div class="slider-indicators">
+
+                    @for (
+                    item of banners();
+                    track item.id;
+                    let index = $index
+                    ) {
+
+                    <button type="button" class="slider-dot" [class.active]="currentIndex() === index"
+                        [attr.aria-current]="
+                    currentIndex() === index ? 'true' : null
+                  " [attr.aria-label]="'Show offer: ' + item.title" (click)="goToBanner(index)"></button>
+
+                    }
+
+                </div>
+
+                <!-- Pause / Resume -->
+                @if (showAutoSlideControl()) {
+
+                <button type="button" class="slider-play-pause" [attr.aria-label]="
+      isPaused()
+        ? 'Resume automatic sliding'
+        : 'Pause automatic sliding'
+    " (click)="toggleAutoSlide()">
+
+                    @if (isPaused()) {
+                    <span aria-hidden="true">▶</span>
+                    } @else {
+                    <span aria-hidden="true">Ⅱ</span>
+                    }
+
+                </button>
+
+                }
+
+            </div>
+
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+}

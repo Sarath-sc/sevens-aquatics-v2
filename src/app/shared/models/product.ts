@@ -26,8 +26,13 @@ export interface Product {
     imageUrl: string | null;
     galleryImages?: string[];
 
+    
     // Publication status
     isPublished: boolean;
+
+    // Homepage featured product settings
+    isFeatured?: boolean;
+    featuredDisplayOrder?: number;
 
     // SEO
     seoTitle?: string;

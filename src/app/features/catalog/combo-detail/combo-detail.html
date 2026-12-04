@@ -1,0 +1,719 @@
+<!-- SEVENS Aquatics - Combo Details Page -->
+
+<main class="combo-detail-page">
+
+    <div class="container">
+
+        @if (comboState$ | async; as state) {
+
+        @switch (state.status) {
+
+        <!-- Loading State -->
+
+        @case ('loading') {
+
+        <div class="combo-loading" role="status" aria-busy="true">
+
+            <div class="loading-spinner"></div>
+
+            <p>Loading combo details...</p>
+
+        </div>
+
+        }
+
+        <!-- Empty / Unavailable State -->
+
+        @case ('empty') {
+
+        <div class="combo-empty">
+
+            <span class="empty-icon">🎁</span>
+
+            <h1>Combo Unavailable</h1>
+
+            <p>
+                This combo may have expired,
+                been disabled or is no longer available.
+            </p>
+
+            <a routerLink="/offers" class="primary-button">
+                Explore Other Offers
+            </a>
+
+            <a routerLink="/products" class="secondary-button">
+                Browse Products
+            </a>
+
+        </div>
+
+        }
+
+        <!-- Error State -->
+
+        @case ('error') {
+
+        <div class="combo-error-state">
+
+            <h1>Unable to Load Combo</h1>
+
+            <p role="alert">
+                {{ state.message }}
+            </p>
+
+            <button type="button" class="primary-button" (click)="retryCombo()">
+                Try Again
+            </button>
+
+            <a routerLink="/offers" class="secondary-button">
+                Back to Offers
+            </a>
+
+        </div>
+
+        }
+
+        <!-- Success State -->
+
+        @case ('success') {
+
+        <!-- Breadcrumb Navigation -->
+
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+
+            <a routerLink="/">Home</a>
+
+            <span aria-hidden="true">/</span>
+
+            <a routerLink="/offers">Offers</a>
+
+            <span aria-hidden="true">/</span>
+
+            <span class="current-breadcrumb" aria-current="page">
+                {{ state.data.name }}
+            </span>
+
+        </nav>
+
+        <!-- Main Combo Layout -->
+
+        <div class="combo-detail-layout">
+
+            <!-- Left Side - Image Gallery -->
+
+            <div class="combo-gallery">
+
+                <div class="main-image">
+
+                    @if (activeImage(); as image) {
+
+                    <img [src]="image" [alt]="state.data.name" fetchpriority="high" (error)="handleImageError(image)" />
+
+                    } @else {
+
+                    <div class="image-placeholder">
+
+                        <span aria-hidden="true">🎁</span>
+
+                        <p>Special Combo Offer</p>
+
+                    </div>
+
+                    }
+
+                    <span class="combo-badge">
+                        COMBO OFFER
+                    </span>
+
+                    @if (hasDiscount()) {
+
+                    <span class="discount-badge">
+
+                        {{ state.data.savingsPercentage }}% OFF
+
+                    </span>
+
+                    }
+
+                </div>
+
+                <!-- Gallery Thumbnails -->
+
+                @if (galleryImages().length > 1) {
+
+                <div class="gallery-thumbnails" aria-label="Combo images">
+
+                    @for (
+                    image of galleryImages();
+                    track image;
+                    let index = $index
+                    ) {
+
+                    @if (!hasImageError(image)) {
+
+                    <button type="button" class="thumbnail-button" [class.active]="activeImage() === image"
+                        [attr.aria-pressed]="activeImage() === image"
+                        [attr.aria-label]="'View combo image ' + (index + 1)" (click)="selectImage(image)">
+
+                        <img [src]="image" [alt]="state.data.name + ' - Image ' + (index + 1)" loading="lazy"
+                            (error)="handleImageError(image)" />
+
+                    </button>
+
+                    }
+
+                    }
+
+                </div>
+
+                }
+
+            </div>
+
+            <!-- Right Side - Combo Information -->
+
+            <div class="combo-information">
+
+                <span class="combo-category">
+                    EXCLUSIVE COMBO OFFER
+                </span>
+
+                <h1 class="combo-title">
+
+                    {{ state.data.name }}
+
+                </h1>
+
+                <!-- Combo Description -->
+
+                @if (state.data.description) {
+
+                <p class="combo-description">
+
+                    {{ state.data.description }}
+
+                </p>
+
+                }
+
+                <!-- Combo Pricing -->
+
+                <div class="combo-pricing">
+
+                    @if (hasDiscount()) {
+
+                    <span class="regular-price">
+
+                        {{
+                        state.data.regularPrice
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </span>
+
+                    }
+
+                    <strong class="offer-price">
+
+                        {{
+                        state.data.price
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </strong>
+
+                    <span class="price-unit">
+                        / combo
+                    </span>
+
+                </div>
+
+                <!-- Savings -->
+
+                @if (hasDiscount()) {
+
+                <div class="savings-banner">
+
+                    <strong>
+
+                        Save
+                        {{
+                        state.data.savingsAmount
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </strong>
+
+                    <span>
+                        on every combo purchase
+                    </span>
+
+                </div>
+
+                }
+
+                <!-- Availability -->
+
+                <div class="stock-information">
+
+                    @if (!state.data.isAvailable) {
+
+                    <span class="out-of-stock">
+
+                        Currently unavailable
+
+                    </span>
+
+                    } @else if (!state.data.isInStock) {
+
+                    <span class="out-of-stock">
+
+                        Out of stock
+
+                    </span>
+
+                    } @else if (remainingStock() <= 0) { <span class="stock-limit">
+
+                        Available stock limit reached
+
+                        </span>
+
+                        } @else {
+
+                        <span class="in-stock">
+
+                            ● {{ remainingStock() }}
+                            combos available to add
+
+                        </span>
+
+                        }
+
+                </div>
+
+                <!-- Combo Summary -->
+
+                <div class="combo-quick-summary">
+
+                    <div class="summary-stat">
+
+                        <span>Product Types</span>
+
+                        <strong>
+
+                            {{ state.data.resolvedItems.length }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-stat">
+
+                        <span>Units per Combo</span>
+
+                        <strong>
+
+                            {{ totalProductQuantity() }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="summary-stat">
+
+                        <span>Discount</span>
+
+                        <strong>
+
+                            {{ state.data.savingsPercentage }}%
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <!-- Purchase Section -->
+
+                <div class="purchase-section">
+
+                    <div class="quantity-row">
+
+                        <span>Combo Quantity</span>
+                        <app-quantity-selector [quantity]="effectiveQuantity()"
+                            [minQuantity]="remainingStock() > 0 ? 1 : 0" [maxQuantity]="remainingStock()"
+                            [disabled]="!canAddToCart()" (quantityChange)="updateQuantity($event)" />
+
+                    </div>
+
+                    <!-- Selected Quantity Summary -->
+
+                    <div class="purchase-summary">
+
+                        <div class="summary-row">
+
+                            <span>Selected Combos</span>
+
+                            <strong>
+                                {{ effectiveQuantity() }}
+                            </strong>
+
+                        </div>
+
+                        <div class="summary-row">
+
+                            <span>Total Product Units</span>
+
+                            <strong>
+                                {{ selectedProductQuantity() }}
+                            </strong>
+
+                        </div>
+
+                        @if (hasDiscount()) {
+
+                        <div class="summary-row">
+
+                            <span>Regular Total</span>
+
+                            <span class="regular-total">
+
+                                {{
+                                selectedRegularSubtotal()
+                                | currency:'INR':'symbol':'1.0-2'
+                                }}
+
+                            </span>
+
+                        </div>
+
+                        <div class="summary-row savings-row">
+
+                            <span>You Save</span>
+
+                            <strong>
+
+                                {{
+                                selectedSavings()
+                                | currency:'INR':'symbol':'1.0-2'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                        }
+
+                        <div class="summary-row total-row">
+
+                            <span>Subtotal</span>
+
+                            <strong>
+
+                                {{
+                                selectedSubtotal()
+                                | currency:'INR':'symbol':'1.0-2'
+                                }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Add to Cart -->
+
+                    <button type="button" class="add-to-cart-button" [disabled]="!canAddToCart()" (click)="addToCart()">
+
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                            <circle cx="9" cy="21" r="1"></circle>
+
+                            <circle cx="20" cy="21" r="1"></circle>
+
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+
+                        </svg>
+
+                        {{ addToCartLabel() }}
+
+                    </button>
+
+                    <!-- Existing Cart Quantity -->
+
+                    @if (cartQuantity() > 0) {
+
+                    <a routerLink="/cart" class="view-cart-button">
+
+                        View Cart
+                        ({{ cartQuantity() }} combos added)
+
+                    </a>
+
+                    }
+
+                    <!-- Success Message -->
+
+                    @if (cartMessage(); as message) {
+
+                    <div class="cart-success-message" role="status">
+
+                        ✓ {{ message }}
+
+                    </div>
+
+                    }
+
+                    <!-- Error Message -->
+
+                    @if (cartError(); as error) {
+
+                    <div class="cart-error-message" role="alert">
+
+                        {{ error }}
+
+                    </div>
+
+                    }
+
+                    <p class="purchase-note">
+
+                        Delivery and packing charges are
+                        calculated or confirmed during checkout.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Included Products Section -->
+
+        <section class="included-products-section" aria-labelledby="included-products-title">
+
+            <div class="section-heading">
+
+                <span class="section-eyebrow">
+
+                    COMBO BREAKDOWN
+
+                </span>
+
+                <h2 id="included-products-title">
+
+                    What's Included in This Combo?
+
+                </h2>
+
+                <p>
+
+                    Explore the products and quantities
+                    included in each combo.
+
+                </p>
+
+            </div>
+
+            <div class="included-products-list">
+
+                @for (
+                item of state.data.resolvedItems;
+                track item.productId
+                ) {
+
+                <article class="included-product-card">
+
+                    <!-- Product Image -->
+
+                    <a class="included-product-image" [routerLink]="['/products', item.slug]"
+                        [attr.aria-label]="'View ' + item.name">
+
+                        @if (
+                        item.imageUrl &&
+                        !hasImageError(item.imageUrl)
+                        ) {
+
+                        <img [src]="item.imageUrl" [alt]="item.name" loading="lazy" decoding="async"
+                            (error)="handleImageError(item.imageUrl!)" />
+
+                        } @else {
+
+                        <div class="product-image-placeholder">
+
+                            <span aria-hidden="true">🐠</span>
+
+                        </div>
+
+                        }
+
+                    </a>
+
+                    <!-- Product Information -->
+
+                    <div class="included-product-info">
+
+                        <h3>
+
+                            <a [routerLink]="['/products', item.slug]">
+
+                                {{ item.name }}
+
+                            </a>
+
+                        </h3>
+
+                        <span class="component-unit-price">
+
+                            Unit Price:
+
+                            {{
+                            item.unitPrice
+                            | currency:'INR':'symbol':'1.0-2'
+                            }}
+
+                        </span>
+
+                        <a class="product-details-link" [routerLink]="['/products', item.slug]">
+
+                            View Product →
+
+                        </a>
+
+                    </div>
+
+                    <!-- Component Quantity -->
+
+                    <div class="component-quantity">
+
+                        <span>Per Combo</span>
+
+                        <strong>
+
+                            × {{ item.quantity }}
+
+                        </strong>
+
+                    </div>
+
+                    <!-- Total Component Quantity -->
+
+                    <div class="component-total-quantity">
+
+                        <span>Selected Total</span>
+
+                        <strong>
+
+                            × {{
+                            item.quantity * effectiveQuantity()
+                            }}
+
+                        </strong>
+
+                    </div>
+
+                    <!-- Component Regular Value -->
+
+                    <div class="component-price">
+
+                        <span>Regular Value / Combo</span>
+
+                        <strong>
+
+                            {{
+                            item.totalPrice
+                            | currency:'INR':'symbol':'1.0-2'
+                            }}
+
+                        </strong>
+
+                    </div>
+
+                </article>
+
+                }
+
+            </div>
+
+            <!-- Combo Value Summary -->
+
+            <div class="combo-value-summary">
+
+                <div class="value-summary-row">
+
+                    <span>Total Regular Value</span>
+
+                    <strong class="regular-price">
+
+                        {{
+                        state.data.regularPrice
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </strong>
+
+                </div>
+
+                <div class="value-summary-row">
+
+                    <span>Special Combo Price</span>
+
+                    <strong class="offer-price">
+
+                        {{
+                        state.data.price
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </strong>
+
+                </div>
+
+                <div class="value-summary-row savings-row">
+
+                    <span>Your Savings per Combo</span>
+
+                    <strong>
+
+                        {{
+                        state.data.savingsAmount
+                        | currency:'INR':'symbol':'1.0-2'
+                        }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Continue Shopping -->
+
+        <div class="continue-shopping">
+
+            <a routerLink="/offers" class="secondary-button">
+
+                ← Explore More Offers
+
+            </a>
+
+            <a routerLink="/products" class="secondary-button">
+
+                Browse All Products →
+
+            </a>
+
+        </div>
+
+        }
+
+        }
+
+        }
+
+    </div>
+
+</main>

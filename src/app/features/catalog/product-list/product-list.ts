@@ -55,7 +55,7 @@ export class ProductList {
 
       const paths = segments.map(segment => segment.path);
 
-      // Backward compatibility for existing Fish URLs
+      // Backward compatibility for old Fish URLs
       if (paths[0] === 'fish') {
         return ['livestock', ...paths];
       }
@@ -66,23 +66,33 @@ export class ProductList {
 
   );
 
-  // Resolve the selected category
+  // Check whether the All Products route is active
+  private isAllProducts(segments: string[]): boolean {
+
+    return segments.length === 1 &&
+      segments[0] === 'products';
+
+  }
+
+  // Resolve selected category
   readonly selectedCategory$ = this.categoryPath$.pipe(
 
     map(segments =>
-      this.categoryService.getCategoryByPath(segments)
+      this.isAllProducts(segments)
+        ? null
+        : this.categoryService.getCategoryByPath(segments)
     )
 
   );
 
-  // Root category - preserve existing template bindings
+  // Root category
   readonly category$ = this.categoryPath$.pipe(
 
     map(segments => segments[0] ?? '')
 
   );
 
-  // Selected subcategory - preserve existing template bindings
+  // Selected subcategory
   readonly subcategory$ = this.categoryPath$.pipe(
 
     map(segments =>
@@ -93,19 +103,26 @@ export class ProductList {
 
   );
 
-  // Dynamic category page title
-  readonly categoryTitle$ = this.selectedCategory$.pipe(
+  // Dynamic catalogue heading
+  readonly categoryTitle$ = this.categoryPath$.pipe(
 
-    map(category =>
-      category?.name ?? 'Products'
-    )
+    map(segments => {
+
+      if (this.isAllProducts(segments)) {
+        return 'All Products';
+      }
+
+      return this.categoryService
+        .getCategoryByPath(segments)?.name ?? 'Products';
+
+    })
 
   );
 
   // Generate hierarchical breadcrumbs
-  readonly breadcrumbs$ = this.selectedCategory$.pipe(
+  readonly breadcrumbs$ = this.categoryPath$.pipe(
 
-    map((category): BreadcrumbItem[] => {
+    map((segments): BreadcrumbItem[] => {
 
       const items: BreadcrumbItem[] = [
         {
@@ -114,12 +131,28 @@ export class ProductList {
         },
       ];
 
+      // All Products breadcrumb
+      if (this.isAllProducts(segments)) {
+
+        items.push({
+          label: 'All Products',
+        });
+
+        return items;
+
+      }
+
+      const category =
+        this.categoryService.getCategoryByPath(segments);
+
       if (!category) {
+
         items.push({
           label: 'Products',
         });
 
         return items;
+
       }
 
       const categoryPath =
@@ -156,11 +189,18 @@ export class ProductList {
 
       switchMap(([segments]) =>
 
-        defer(() =>
-          this.productService.getProductsByCategoryPath(
-            segments
-          )
-        ).pipe(
+        defer(() => {
+
+          // All Products catalogue
+          if (this.isAllProducts(segments)) {
+            return this.productService.getProducts();
+          }
+
+          // Category-based catalogue
+          return this.productService
+            .getProductsByCategoryPath(segments);
+
+        }).pipe(
 
           map((products): LoadingState<Product[]> =>
             products.length > 0

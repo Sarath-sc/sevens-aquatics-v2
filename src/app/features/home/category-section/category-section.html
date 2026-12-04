@@ -1,0 +1,110 @@
+<!-- SEVENS Aquatics - Shop by Category -->
+
+<section class="category-section" aria-labelledby="category-section-title">
+    <div class="container">
+
+        <!-- Section Heading -->
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                EXPLORE OUR COLLECTION
+            </span>
+
+            <h2 id="category-section-title">
+                Shop by Category
+            </h2>
+
+            <p>
+                Discover everything your aquarium needs
+            </p>
+
+            <span class="heading-divider" aria-hidden="true"></span>
+
+        </div>
+
+        <!-- Category Cards -->
+        <div class="category-grid">
+
+            @for (category of categories; track category.id) {
+
+            <a class="category-card" [routerLink]="category.route" [attr.aria-label]="'Explore ' + category.name">
+
+
+                <!-- Category Image -->
+                <div class="category-image">
+
+                    @if (category.imageUrl && !hasImageError(category.id)) {
+
+                    <img [src]="category.imageUrl" [alt]="category.name" loading="lazy" decoding="async"
+                        (error)="handleImageError(category.id)" />
+
+                    } @else {
+
+                    <div class="category-image-placeholder" aria-hidden="true">
+
+                        @switch (category.id) {
+
+                        @case ('livestock') {
+                        <span>🐠</span>
+                        }
+
+                        @case ('plants') {
+                        <span>🌱</span>
+                        }
+
+                        @case ('mosses') {
+                        <span>🌿</span>
+                        }
+
+                        @case ('supplies') {
+                        <span>📦</span>
+                        }
+
+                        @case ('offers') {
+                        <span>🎁</span>
+                        }
+
+                        @default {
+                        <span>🌿</span>
+                        }
+
+                        }
+
+                    </div>
+
+                    }
+
+                </div>
+
+                <!-- Image Gradient -->
+                <div class="category-overlay" aria-hidden="true"></div>
+
+                <!-- Category Information -->
+                <div class="category-content">
+
+                    <h3>{{ category.name }}</h3>
+
+                    <p>{{ category.description }}</p>
+
+                    <span class="category-action">
+
+                        Explore
+
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
+
+                    </span>
+
+                </div>
+
+            </a>
+
+            }
+
+        </div>
+
+    </div>
+</section>

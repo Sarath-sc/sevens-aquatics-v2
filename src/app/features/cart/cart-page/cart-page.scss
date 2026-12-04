@@ -450,3 +450,1214 @@ a:focus-visible {
         font-size: 24px;
     }
 }
+
+
+
+
+/* ========================================
+   Combo Cart Items
+   ======================================== */
+
+.combo-cart-item {
+  border-color: rgba(214, 184, 117, 0.3);
+  background: linear-gradient(
+    135deg,
+    rgba(214, 184, 117, 0.04),
+    rgba(255, 255, 255, 0.025)
+  );
+
+  align-items: start;
+}
+
+/* Combo Offer Label */
+
+.combo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+
+  background: rgba(214, 184, 117, 0.1);
+  border: 1px solid rgba(214, 184, 117, 0.25);
+  border-radius: 5px;
+
+  color: #d6b875;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+}
+
+/* Combo Component Breakdown */
+
+.combo-components {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+}
+
+.combo-components-title {
+  display: block;
+  margin-bottom: 10px;
+
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.combo-components-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    color: #c4d1ca;
+    font-size: 12px;
+    line-height: 1.5;
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    strong {
+      flex-shrink: 0;
+      color: #e5ebe7;
+      font-weight: 600;
+    }
+  }
+}
+
+/* Regular and Discounted Pricing */
+
+.item-pricing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.regular-price {
+  color: #a7b9b1;
+  font-size: 13px;
+  text-decoration: line-through;
+}
+
+.combo-cart-item .item-price {
+  color: #d6b875;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Combo Savings */
+
+.combo-savings {
+  color: #65c99b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.summary-savings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  padding: 12px;
+
+  background: rgba(80, 181, 138, 0.07);
+  border: 1px solid rgba(80, 181, 138, 0.2);
+  border-radius: 8px;
+
+  color: #65c99b;
+  font-size: 13px;
+
+  strong {
+    font-weight: 700;
+  }
+}
+
+/* Shared Inventory Warnings */
+
+.stock-issue-item {
+  border-color: rgba(255, 155, 145, 0.45);
+}
+
+.item-stock-warning {
+  margin: 0;
+
+  color: #ff9b91;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.item-stock-limit {
+  color: #d6b875;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Disabled Checkout Button */
+
+.checkout-button.checkout-disabled {
+  width: 100%;
+  box-sizing: border-box;
+
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  color: #a7b9b1;
+  font-family: inherit;
+  cursor: not-allowed;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Mobile Responsiveness */
+
+@media (max-width: 768px) {
+
+  .combo-components {
+    padding: 10px;
+  }
+
+  .combo-components-list li {
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .combo-components-title {
+    font-size: 11px;
+  }
+
+  .combo-cart-item .item-price {
+    font-size: 14px;
+  }
+
+  .regular-price {
+    font-size: 12px;
+  }
+
+  .combo-savings,
+  .item-stock-warning {
+    font-size: 11px;
+  }
+
+  .summary-savings {
+    font-size: 12px;
+  }
+
+}
+
+
+
+/* ========================================
+   LIVE CART VALIDATION
+   ======================================== */
+
+/* Initial Cart Loading */
+
+.cart-initial-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+
+  min-height: 340px;
+  padding: 32px 20px;
+
+  background: #172720;
+  border: 1px solid rgba(214, 184, 117, 0.15);
+  border-radius: 12px;
+
+  text-align: center;
+
+  h2 {
+    margin: 0;
+    color: #d6b875;
+    font-size: 23px;
+  }
+
+  p {
+    margin: 0;
+    color: #a7b9b1;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}
+
+/* Validation Panel */
+
+.cart-validation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  margin-bottom: 26px;
+  padding: 24px;
+
+  background: #172720;
+  border: 1px solid rgba(214, 184, 117, 0.25);
+  border-radius: 12px;
+
+  &.validation-loading {
+    border-color: rgba(214, 184, 117, 0.3);
+  }
+
+  &.validation-warning {
+    background: #25291e;
+    border-color: rgba(214, 184, 117, 0.5);
+  }
+
+  &.validation-error {
+    background: #26231f;
+    border-color: rgba(255, 155, 145, 0.35);
+  }
+}
+
+/* Loading Spinner */
+
+.validation-spinner {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+
+  border: 3px solid rgba(214, 184, 117, 0.15);
+  border-top-color: #d6b875;
+  border-radius: 50%;
+
+  animation: cart-validation-spin 0.8s linear infinite;
+}
+
+.small-spinner {
+  width: 17px;
+  height: 17px;
+  border-width: 2px;
+}
+
+@keyframes cart-validation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Validation Loading Content */
+
+.validation-loading-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  h2 {
+    margin: 0 0 6px;
+    color: #d6b875;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 0;
+    color: #a7b9b1;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+}
+
+/* Validation Heading */
+
+.validation-heading-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+
+  min-width: 0;
+
+  h2 {
+    margin: 0 0 8px;
+    color: #d6b875;
+    font-size: 22px;
+    line-height: 1.4;
+  }
+
+  p {
+    margin: 0;
+    color: #c4d1ca;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+}
+
+.validation-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+
+  background: rgba(214, 184, 117, 0.1);
+  border: 1px solid rgba(214, 184, 117, 0.25);
+  border-radius: 50%;
+
+  color: #d6b875;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.validation-error {
+  .validation-status-icon {
+    background: rgba(255, 155, 145, 0.08);
+    border-color: rgba(255, 155, 145, 0.25);
+    color: #ff9b91;
+  }
+}
+
+/* Validation Issue Groups */
+
+.validation-issues-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+}
+
+.validation-error-title {
+  color: #ff9b91;
+}
+
+.validation-warning-title {
+  color: #d6b875;
+}
+
+.validation-info-title {
+  color: #65c99b;
+}
+
+/* Validation Issues List */
+
+.validation-issues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.validation-issue {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 14px;
+
+  background: rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+
+  > span {
+    flex-shrink: 0;
+
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  strong {
+    display: block;
+    margin-bottom: 4px;
+
+    color: #e5ebe7;
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+
+    color: #c4d1ca;
+    font-size: 13px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Issue Severity */
+
+.issue-error {
+  border-color: rgba(255, 155, 145, 0.2);
+
+  > span {
+    color: #ff9b91;
+  }
+}
+
+.issue-warning {
+  border-color: rgba(214, 184, 117, 0.2);
+
+  > span {
+    color: #d6b875;
+  }
+}
+
+.issue-info {
+  border-color: rgba(80, 181, 138, 0.2);
+
+  > span {
+    color: #65c99b;
+  }
+}
+
+/* Previous and Current Prices */
+
+.validation-price-change {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 10px;
+
+  font-size: 14px;
+
+  strong {
+    margin: 0;
+  }
+}
+
+.previous-price {
+  color: #a7b9b1;
+  text-decoration: line-through;
+}
+
+.current-price {
+  color: #d6b875 !important;
+  font-weight: 700;
+}
+
+/* Updated Cart Review */
+
+.validation-review-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  > h3 {
+    margin: 0;
+
+    color: #d6b875;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}
+
+.validation-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 18px;
+
+  background: #172720;
+  border: 1px solid rgba(214, 184, 117, 0.2);
+  border-radius: 10px;
+
+  h4 {
+    margin: 0;
+
+    color: #e5ebe7;
+    font-size: 16px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+  }
+}
+
+.review-item-quantity {
+  color: #a7b9b1;
+  font-size: 13px;
+}
+
+/* Price Comparison Grid */
+
+.review-price-grid,
+.review-combo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.review-price-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 14px;
+
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+
+  span {
+    color: #a7b9b1;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  strong {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.updated-price-box {
+  background: rgba(214, 184, 117, 0.05);
+  border-color: rgba(214, 184, 117, 0.25);
+
+  strong {
+    color: #d6b875;
+  }
+}
+
+/* Combo Contents Comparison */
+
+.review-combo-box {
+  min-width: 0;
+  padding: 14px;
+
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+
+  h5 {
+    margin: 0 0 12px;
+
+    color: #a7b9b1;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+
+    color: #c4d1ca;
+    font-size: 13px;
+    line-height: 1.5;
+
+    span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    strong {
+      flex-shrink: 0;
+      color: #e5ebe7;
+    }
+  }
+}
+
+.updated-combo-box {
+  background: rgba(80, 181, 138, 0.04);
+  border-color: rgba(80, 181, 138, 0.25);
+
+  h5 {
+    color: #65c99b;
+  }
+}
+
+/* Updated Item Totals */
+
+.review-savings,
+.review-item-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: #a7b9b1;
+  font-size: 13px;
+
+  strong {
+    text-align: right;
+  }
+}
+
+.review-savings {
+  color: #65c99b;
+
+  strong {
+    color: #65c99b;
+  }
+}
+
+.review-item-total {
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  strong {
+    color: #d6b875;
+    font-size: 18px;
+  }
+}
+
+/* Validation Pricing Summary */
+
+.validation-pricing-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  padding: 20px;
+
+  background: #172720;
+  border: 1px solid rgba(214, 184, 117, 0.2);
+  border-radius: 10px;
+
+  h3 {
+    margin: 0;
+
+    color: #d6b875;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.validation-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  color: #c4d1ca;
+  font-size: 14px;
+
+  strong {
+    color: #e5ebe7;
+    text-align: right;
+  }
+}
+
+.price-increase {
+  color: #ff9b91 !important;
+
+  strong {
+    color: #ff9b91;
+  }
+}
+
+.price-decrease {
+  color: #65c99b !important;
+
+  strong {
+    color: #65c99b;
+  }
+}
+
+.validation-pricing-note,
+.validation-review-note {
+  margin: 0;
+
+  color: #a7b9b1;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.validation-pricing-note {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Validation Buttons */
+
+.validation-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.accept-changes-button,
+.retry-validation-button,
+.summary-retry-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  padding: 12px 20px;
+  box-sizing: border-box;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.5;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.accept-changes-button {
+  background: #d6b875;
+  border: 1px solid #d6b875;
+
+  color: #101b18;
+
+  &:hover:not(:disabled) {
+    background: #ebcf91;
+    border-color: #ebcf91;
+  }
+}
+
+.retry-validation-button,
+.summary-retry-button {
+  background: transparent;
+  border: 1px solid rgba(214, 184, 117, 0.4);
+
+  color: #d6b875;
+
+  &:hover:not(:disabled) {
+    background: rgba(214, 184, 117, 0.08);
+    border-color: #d6b875;
+  }
+}
+
+.summary-retry-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Cart Success Feedback */
+
+.cart-success {
+  margin-bottom: 16px;
+  padding: 14px;
+
+  background: rgba(80, 181, 138, 0.08);
+  border: 1px solid rgba(80, 181, 138, 0.25);
+  border-radius: 8px;
+
+  color: #65c99b;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Individual Cart Item States */
+
+.cart-item.unavailable-cart-item {
+  border-color: rgba(255, 155, 145, 0.4);
+}
+
+.cart-item.review-required-item:not(.unavailable-cart-item) {
+  border-color: rgba(214, 184, 117, 0.5);
+}
+
+/* Item Status Labels */
+
+.item-unavailable-badge,
+.item-review-badge {
+  display: inline-block;
+  align-self: flex-start;
+
+  max-width: 100%;
+  padding: 5px 9px;
+  box-sizing: border-box;
+
+  border-radius: 5px;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+}
+
+.item-unavailable-badge {
+  background: rgba(255, 155, 145, 0.08);
+  border: 1px solid rgba(255, 155, 145, 0.2);
+
+  color: #ff9b91;
+}
+
+.item-review-badge {
+  background: rgba(214, 184, 117, 0.08);
+  border: 1px solid rgba(214, 184, 117, 0.25);
+
+  color: #d6b875;
+}
+
+/* Proposed Item Price */
+
+.item-updated-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  color: #d6b875;
+  font-size: 12px;
+
+  strong {
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+/* Individual Validation Messages */
+
+.item-validation-issues {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.item-validation-issues:empty {
+  display: none;
+}
+
+.item-validation-message {
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.item-validation-error {
+  color: #ff9b91;
+}
+
+.item-validation-warning {
+  color: #d6b875;
+}
+
+/* Order Summary Validation Status */
+
+.summary-validation-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  margin-bottom: 14px;
+  padding: 11px 12px;
+
+  background: rgba(214, 184, 117, 0.05);
+  border: 1px solid rgba(214, 184, 117, 0.2);
+  border-radius: 7px;
+
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.summary-validation-valid {
+  background: rgba(80, 181, 138, 0.08);
+  border-color: rgba(80, 181, 138, 0.25);
+
+  color: #65c99b;
+}
+
+.summary-validation-warning {
+  background: rgba(214, 184, 117, 0.08);
+  border-color: rgba(214, 184, 117, 0.3);
+
+  color: #d6b875;
+}
+
+.summary-validation-error {
+  background: rgba(255, 155, 145, 0.06);
+  border-color: rgba(255, 155, 145, 0.25);
+
+  color: #ff9b91;
+}
+
+/* Proposed Summary Amounts */
+
+.summary-updated-subtotal,
+.summary-updated-savings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin: 8px 0;
+  padding: 10px;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  strong {
+    text-align: right;
+  }
+}
+
+.summary-updated-subtotal {
+  background: rgba(214, 184, 117, 0.06);
+  border: 1px solid rgba(214, 184, 117, 0.2);
+
+  color: #d6b875;
+}
+
+.summary-updated-savings {
+  background: rgba(80, 181, 138, 0.06);
+  border: 1px solid rgba(80, 181, 138, 0.2);
+
+  color: #65c99b;
+}
+
+/* Checkout Restriction Message */
+
+.checkout-validation-note {
+  margin: 10px 0 0;
+
+  color: #a7b9b1;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.checkout-button.checkout-disabled {
+  cursor: not-allowed;
+}
+
+/* Keyboard Accessibility */
+
+.accept-changes-button:focus-visible,
+.retry-validation-button:focus-visible,
+.summary-retry-button:focus-visible {
+  outline: 2px solid #d6b875;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+
+  .cart-validation-panel {
+    padding: 20px;
+  }
+
+  .validation-review-item {
+    padding: 16px;
+  }
+
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+  .cart-validation-panel {
+    gap: 16px;
+
+    margin-bottom: 20px;
+    padding: 16px;
+
+    border-radius: 10px;
+  }
+
+  .validation-heading-content {
+    gap: 10px;
+
+    h2 {
+      font-size: 19px;
+    }
+
+    p {
+      font-size: 13px;
+    }
+  }
+
+  .validation-status-icon {
+    width: 32px;
+    height: 32px;
+
+    font-size: 18px;
+  }
+
+  .validation-issue {
+    gap: 9px;
+    padding: 12px;
+
+    strong {
+      font-size: 13px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+  .validation-review-item {
+    gap: 12px;
+    padding: 14px;
+
+    h4 {
+      font-size: 15px;
+    }
+  }
+
+  .review-price-grid,
+  .review-combo-grid {
+    gap: 10px;
+  }
+
+  .review-price-box,
+  .review-combo-box {
+    padding: 11px;
+  }
+
+  .review-price-box strong {
+    font-size: 17px;
+  }
+
+  .review-combo-box li {
+    font-size: 12px;
+  }
+
+  .validation-pricing-summary {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .validation-summary-row {
+    font-size: 13px;
+  }
+
+  .validation-actions {
+    flex-direction: column;
+    align-items: stretch;
+
+    .accept-changes-button,
+    .retry-validation-button {
+      width: 100%;
+    }
+  }
+
+  .validation-loading-content {
+    gap: 12px;
+
+    h2 {
+      font-size: 18px;
+    }
+
+    p {
+      font-size: 12px;
+    }
+  }
+
+}
+
+/* Small Mobile */
+
+@media (max-width: 480px) {
+
+  .cart-validation-panel {
+    padding: 12px;
+  }
+
+  .review-combo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .review-price-box {
+    padding: 10px;
+
+    span {
+      font-size: 11px;
+    }
+
+    strong {
+      font-size: 16px;
+    }
+  }
+
+  .validation-summary-row {
+    gap: 10px;
+  }
+
+  .validation-heading-content h2 {
+    font-size: 17px;
+  }
+
+  .validation-review-item {
+    padding: 12px;
+  }
+
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .validation-spinner {
+    animation: none;
+  }
+
+  .accept-changes-button,
+  .retry-validation-button,
+  .summary-retry-button {
+    transition: none;
+  }
+
+}
+

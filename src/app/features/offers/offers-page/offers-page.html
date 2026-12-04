@@ -1,0 +1,454 @@
+
+
+<!-- SEVENS Aquatics - Offers Page -->
+
+<main class="offers-page">
+
+  <div class="container">
+
+    <!-- Breadcrumb Navigation -->
+
+    <nav
+      class="breadcrumbs"
+      aria-label="Breadcrumb"
+    >
+
+      <a routerLink="/">Home</a>
+
+      <span aria-hidden="true">/</span>
+
+      <span
+        class="current-breadcrumb"
+        aria-current="page"
+      >
+        Offers
+      </span>
+
+    </nav>
+
+    <!-- Page Header -->
+
+    <header class="offers-page-header">
+
+      <span class="page-eyebrow">
+        EXCLUSIVE SAVINGS
+      </span>
+
+      <h1>Special Offers & Combos</h1>
+
+      <p>
+        Discover exclusive aquarium deals,
+        seasonal promotions and specially curated
+        combos at great prices.
+      </p>
+
+    </header>
+
+    <!-- Active Promotional Campaigns -->
+
+    @if (hasActiveCampaigns()) {
+
+      <section
+        class="campaign-section"
+        aria-labelledby="campaign-section-title"
+      >
+
+        <div class="section-heading">
+
+          <span class="section-eyebrow">
+            LIMITED-TIME PROMOTIONS
+          </span>
+
+          <h2 id="campaign-section-title">
+            Featured Offers
+          </h2>
+
+          <p>
+            Explore our latest promotional campaigns.
+          </p>
+
+        </div>
+
+        <div class="campaign-grid">
+
+          @for (
+            campaign of activeCampaigns();
+            track campaign.id
+          ) {
+
+            <article class="campaign-card">
+
+              <!-- Campaign Image -->
+
+              @if (
+                getCampaignImage(campaign);
+                as image
+              ) {
+
+                <img
+                  class="campaign-image"
+                  [src]="image"
+                  [alt]="getCampaignImageAlt(campaign)"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="handleImageError(image)"
+                />
+
+              } @else {
+
+                <div
+                  class="campaign-image-placeholder"
+                  aria-hidden="true"
+                ></div>
+
+              }
+
+              <!-- Image Overlay -->
+
+              <div class="campaign-overlay"></div>
+
+              <!-- Campaign Content -->
+
+              <div class="campaign-content">
+
+                <span class="campaign-badge">
+                  SPECIAL OFFER
+                </span>
+
+                @if (campaign.subtitle) {
+
+                  <span class="campaign-subtitle">
+
+                    {{ campaign.subtitle }}
+
+                  </span>
+
+                }
+
+                <h3 class="campaign-title">
+
+                  {{ campaign.title }}
+
+                </h3>
+
+                @if (campaign.description) {
+
+                  <p class="campaign-description">
+
+                    {{ campaign.description }}
+
+                  </p>
+
+                }
+
+                <!-- Campaign Expiry -->
+
+                @if (hasExpiryDate(campaign)) {
+
+                  <div class="campaign-expiry">
+
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="10"
+                      ></circle>
+
+                      <path d="M12 6v6l4 2"></path>
+
+                    </svg>
+
+                    <span>
+
+                      Ends {{ getCampaignExpiry(campaign) }}
+
+                    </span>
+
+                  </div>
+
+                }
+
+                <!-- Explore Campaign -->
+
+                <a
+                  class="campaign-button"
+                  [routerLink]="getCampaignUrl(campaign)"
+                >
+
+                  Explore Offer
+
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+
+                    <path d="M5 12h14"></path>
+
+                    <path d="m12 5 7 7-7 7"></path>
+
+                  </svg>
+
+                </a>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      </section>
+
+    }
+
+    <!-- Combo Offers -->
+
+    @if (comboState$ | async; as state) {
+
+      @if (state.status !== 'empty') {
+
+        <section
+          class="combo-section"
+          aria-labelledby="combo-section-title"
+        >
+
+          <div class="section-heading">
+
+            <span class="section-eyebrow">
+              MORE VALUE, MORE SAVINGS
+            </span>
+
+            <h2 id="combo-section-title">
+              Special Combo Offers
+            </h2>
+
+            <p>
+              Shop our curated aquarium combos
+              and enjoy additional savings.
+            </p>
+
+          </div>
+
+          @switch (state.status) {
+
+            <!-- Loading State -->
+
+            @case ('loading') {
+
+              <div
+                class="combo-grid"
+                aria-busy="true"
+                aria-label="Loading combo offers"
+              >
+
+                @for (
+                  item of skeletonItems;
+                  track item
+                ) {
+
+                  <app-product-card-skeleton />
+
+                }
+
+              </div>
+
+            }
+
+            <!-- Success State -->
+
+            @case ('success') {
+
+              <div class="combo-results">
+
+                <span>
+
+                  {{ state.data.length }}
+
+                  {{
+                    state.data.length === 1
+                      ? 'combo offer'
+                      : 'combo offers'
+                  }}
+
+                </span>
+
+              </div>
+
+              <div class="combo-grid">
+
+                @for (
+                  combo of state.data;
+                  track combo.id
+                ) {
+
+                  <app-combo-card
+                    [combo]="combo"
+                    [showQuickAdd]="true"
+                  />
+
+                }
+
+              </div>
+
+            }
+
+            <!-- Error State -->
+
+            @case ('error') {
+
+              <div class="offers-error">
+
+                <span
+                  class="state-icon"
+                  aria-hidden="true"
+                >
+                  ⚠
+                </span>
+
+                <h3>Unable to Load Combo Offers</h3>
+
+                <p role="alert">
+
+                  {{ state.message }}
+
+                </p>
+
+                <button
+                  type="button"
+                  class="primary-button"
+                  (click)="retryCombos()"
+                >
+
+                  Try Again
+
+                </button>
+
+              </div>
+
+            }
+
+          }
+
+        </section>
+
+      }
+
+      <!-- No Active Offers -->
+
+      @if (
+        state.status === 'empty' &&
+        !hasActiveCampaigns()
+      ) {
+
+        <div class="offers-empty">
+
+          <span
+            class="state-icon"
+            aria-hidden="true"
+          >
+            🎁
+          </span>
+
+          <h2>No Active Offers Right Now</h2>
+
+          <p>
+            We're preparing exciting new offers
+            for aquarium enthusiasts.
+            Check back soon for our latest promotions.
+          </p>
+
+          <a
+            routerLink="/products"
+            class="primary-button"
+          >
+
+            Browse All Products
+
+          </a>
+
+          <a
+            routerLink="/"
+            class="secondary-button"
+          >
+
+            Back to Home
+
+          </a>
+
+        </div>
+
+      } @else if (
+        state.status === 'success' ||
+        hasActiveCampaigns()
+      ) {
+
+        <!-- Continue Shopping -->
+
+        <div class="continue-shopping">
+
+          <div class="continue-shopping-content">
+
+            <h2>Looking for More?</h2>
+
+            <p>
+              Explore our collection of livestock,
+              aquatic plants, mosses and aquarium supplies.
+            </p>
+
+          </div>
+
+          <a
+            routerLink="/products"
+            class="secondary-button"
+          >
+
+            Browse All Products
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+
+              <path d="M5 12h14"></path>
+
+              <path d="m12 5 7 7-7 7"></path>
+
+            </svg>
+
+          </a>
+
+        </div>
+
+      }
+
+    }
+
+  </div>
+
+</main>

@@ -1,0 +1,140 @@
+
+<!-- SEVENS Aquatics - Homepage Combo Offers -->
+
+@if (comboState$ | async; as state) {
+
+  @if (state.status !== 'empty') {
+
+    <section
+      class="combo-section"
+      aria-labelledby="combo-section-title"
+    >
+
+      <div class="container">
+
+        <!-- Section Header -->
+        <div class="section-header">
+
+          <div class="section-heading">
+
+            <span class="section-eyebrow">
+              MORE VALUE, MORE SAVINGS
+            </span>
+
+            <h2 id="combo-section-title">
+              Special Combo Offers
+            </h2>
+
+            <p>
+              Discover curated aquarium combos at special prices.
+            </p>
+
+          </div>
+
+          <!-- View All Offers -->
+          <a
+            routerLink="/offers"
+            class="view-offers-button"
+          >
+
+            View All Offers
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+
+          </a>
+
+        </div>
+
+        <!-- Combo Loading States -->
+        @switch (state.status) {
+
+          <!-- Loading State -->
+          @case ('loading') {
+
+            <div
+              class="combo-grid"
+              aria-busy="true"
+              aria-label="Loading combo offers"
+            >
+
+              @for (
+                item of skeletonItems;
+                track item
+              ) {
+
+                <app-product-card-skeleton />
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Success State -->
+          @case ('success') {
+
+            <div class="combo-grid">
+
+              @for (
+                combo of state.data;
+                track combo.id
+              ) {
+
+                <app-combo-card
+                  [combo]="combo"
+                  [showQuickAdd]="true"
+                />
+
+              }
+
+            </div>
+
+          }
+
+          <!-- Error State -->
+          @case ('error') {
+
+            <div class="combo-section-error">
+
+              <h3>
+                Unable to load combo offers
+              </h3>
+
+              <p role="alert">
+                {{ state.message }}
+              </p>
+
+              <button
+                type="button"
+                class="retry-button"
+                (click)="retryCombos()"
+              >
+                Try Again
+              </button>
+
+            </div>
+
+          }
+
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+}

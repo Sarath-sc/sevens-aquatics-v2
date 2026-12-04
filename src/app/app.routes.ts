@@ -74,12 +74,27 @@ export const routes: Routes = [
     loadComponent: loadProductList,
   },
 
+  // All Products Catalogue
+  {
+    path: 'products',
+    pathMatch: 'full',
+    loadComponent: loadProductList,
+  },
+
   // Product details
   {
     path: 'products/:slug',
     loadComponent: () =>
       import('./features/catalog/product-detail/product-detail')
         .then((m) => m.ProductDetail),
+  },
+
+  {
+    path: 'combos/:slug',
+    loadComponent: () =>
+      import(
+        './features/catalog/combo-detail/combo-detail'
+      ).then(m => m.ComboDetail),
   },
 
   // Shopping Cart
@@ -97,6 +112,25 @@ export const routes: Routes = [
       import('./features/checkout/checkout-page/checkout-page')
         .then((m) => m.CheckoutPage),
   },
+
+  {
+    path: 'offers',
+    pathMatch: 'full',
+    title: 'Special Offers | SEVENS Aquatics & Pets',
+    loadComponent: () =>
+      import(
+        './features/offers/offers-page/offers-page'
+      ).then(m => m.OffersPage),
+  },
+  {
+    path: 'offers/:slug',
+    loadComponent: () =>
+      import(
+        './features/offers/campaign-detail/campaign-detail'
+      ).then(m => m.CampaignDetail),
+  },
+
+
 
   // Unknown routes
   {

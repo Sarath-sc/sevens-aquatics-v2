@@ -88,6 +88,8 @@
 
 
 
+
+
           <!-- Product Purchase Actions -->
           <div class="product-actions">
 
@@ -96,66 +98,99 @@
 
               <h3>Quantity</h3>
 
-              <app-quantity-selector [quantity]="selectedQuantity()" [minQuantity]="1"
-                [maxQuantity]="product.stockQuantity" [disabled]="product.stockQuantity <= 0" (quantityChange)="updateQuantity(
+              <app-quantity-selector [quantity]="effectiveQuantity()" [minQuantity]="remainingStock() > 0 ? 1 : 0"
+                [maxQuantity]="remainingStock()" [disabled]="!canAddToCart()" (quantityChange)="updateQuantity(
         $event,
-        product.stockQuantity
+        remainingStock()
       )" />
 
-              @if (product.stockQuantity > 0) {
+              <!-- Shared Stock Availability -->
+              @if (remainingStock() > 0) {
+
               <p class="available-stock">
-                {{ product.stockQuantity }} units available
+                {{ remainingStock() }} units available to add
               </p>
+
+              } @else if (product.stockQuantity > 0) {
+
+              <p class="unavailable-stock">
+                Available stock limit reached
+              </p>
+
               } @else {
+
               <p class="unavailable-stock">
                 Currently out of stock
               </p>
+
+              }
+
+              <!-- Individual Cart Quantity -->
+              @if (cartQuantity() > 0) {
+
+              <p class="available-stock">
+                {{ cartQuantity() }} units already in your cart
+              </p>
+
+              }
+
+              <!-- Stock Used by Combo Offers -->
+              @if (usedStock() > cartQuantity()) {
+
+              <p class="available-stock">
+                {{ usedStock() - cartQuantity() }}
+                units included in your selected combos
+              </p>
+
               }
 
             </div>
 
             <!-- Product Subtotal -->
             <div class="product-subtotal">
+
               <span>Subtotal</span>
 
               <strong>
                 {{
-                (product.stockQuantity > 0
-                ? selectedQuantity() * product.price
-                : 0) | currency:'INR':'symbol':'1.0-2'
+                effectiveQuantity() * product.price
+                | currency:'INR':'symbol':'1.0-2'
                 }}
               </strong>
+
             </div>
 
-
             <!-- Add to Cart Button -->
-            <button type="button" class="add-to-cart-button"
-              [disabled]="product.stockQuantity <= 0 || selectedQuantity() <= 0" (click)="addToCart(product)">
+            <button type="button" class="add-to-cart-button" [disabled]="!canAddToCart()" (click)="addToCart(product)">
 
-              @if (product.stockQuantity > 0) {
-              Add to Cart
-              } @else {
-              Out of Stock
-              }
+              {{ addToCartLabel() }}
 
             </button>
 
             <!-- Cart Success Message -->
             @if (cartMessage(); as message) {
+
             <div class="cart-success" role="status">
+
               <p>{{ message }}</p>
 
               <a routerLink="/cart" class="view-cart-link">
                 View Cart →
               </a>
+
             </div>
+
             }
 
             <!-- Cart Error Message -->
             @if (cartError(); as error) {
+
             <div class="cart-error" role="alert">
+
               <p>{{ error }}</p>
+
             </div>
+
             }
 
             <!-- Delivery Information -->
@@ -164,8 +199,8 @@
               during order processing.
             </p>
 
-
           </div>
+
 
         </div>
 

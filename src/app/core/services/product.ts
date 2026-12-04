@@ -31,7 +31,8 @@ export class ProductService {
 
       price: 150,
       stockQuantity: 10,
-
+      isFeatured: true,
+      featuredDisplayOrder: 1,
       imageUrl: 'demo-products/guppy-1.webp',
 
       galleryImages: [
@@ -222,4 +223,25 @@ export class ProductService {
       })
     );
   }
+
+
+
+  // Get featured products for the homepage
+  getFeaturedProducts(limit = 8): Observable<Product[]> {
+
+    return of(
+      this.products
+        .filter(product =>
+          this.isProductAvailable(product) &&
+          product.isFeatured === true
+        )
+        .sort((a, b) =>
+          (a.featuredDisplayOrder ?? Number.MAX_SAFE_INTEGER) -
+          (b.featuredDisplayOrder ?? Number.MAX_SAFE_INTEGER)
+        )
+        .slice(0, limit)
+    );
+
+  }
+
 }

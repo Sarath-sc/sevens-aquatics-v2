@@ -1,0 +1,486 @@
+
+/* SEVENS Aquatics - Seasonal Offer Banner */
+
+:host {
+  display: block;
+}
+
+.offer-section {
+  padding: 32px 0 48px;
+  background: #101b18;
+}
+
+.offer-slider {
+  position: relative;
+}
+
+/* Main Banner */
+
+.offer-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  min-height: 340px;
+  overflow: hidden;
+
+  background: radial-gradient(
+    ellipse at right,
+    #294c38,
+    #172720 55%,
+    #101b18
+  );
+
+  border: 1px solid rgba(214, 184, 117, 0.3);
+  border-radius: 18px;
+  isolation: isolate;
+}
+
+/* Banner Images */
+
+.banner-image {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  z-index: -2;
+}
+
+.desktop-image {
+  display: block;
+}
+
+.mobile-image {
+  display: none;
+}
+
+/* Background Overlay */
+
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background: linear-gradient(
+    90deg,
+    rgba(10, 23, 17, 0.96) 0%,
+    rgba(10, 23, 17, 0.85) 30%,
+    rgba(10, 23, 17, 0.35) 70%,
+    rgba(10, 23, 17, 0.08) 100%
+  );
+
+  pointer-events: none;
+}
+
+/* Campaign Content */
+
+.banner-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 16px;
+  width: 100%;
+  max-width: 580px;
+  padding: 44px 56px;
+
+  box-sizing: border-box;
+}
+
+.banner-eyebrow {
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.banner-title {
+  margin: 0;
+
+  color: #ffffff;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+
+  overflow-wrap: anywhere;
+}
+
+.banner-description {
+  margin: 0;
+  max-width: 440px;
+
+  color: #c5d4cc;
+  font-size: 15px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+/* Offer Button */
+
+.offer-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 12px 24px;
+  box-sizing: border-box;
+
+  background: #d6b875;
+  border: 1px solid #d6b875;
+  border-radius: 8px;
+
+  color: #101b18;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
+
+  svg {
+    flex-shrink: 0;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover {
+    background: #ebcf91;
+    border-color: #ebcf91;
+
+    svg {
+      transform: translateX(4px);
+    }
+  }
+}
+
+/* Countdown Timer */
+
+.countdown-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.countdown-heading {
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+
+  min-width: 52px;
+  padding: 12px 10px;
+
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(214, 184, 117, 0.25);
+  border-radius: 8px;
+
+  backdrop-filter: blur(10px);
+
+  strong {
+    color: #d6b875;
+    font-size: 24px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  span {
+    color: #c5d4cc;
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+}
+
+/* Previous and Next Arrows */
+
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  background: rgba(16, 27, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+
+  color: #ffffff;
+  cursor: pointer;
+
+  backdrop-filter: blur(8px);
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: #294c38;
+    border-color: #d6b875;
+  }
+}
+
+.previous-arrow {
+  left: 10px;
+}
+
+.next-arrow {
+  right: 10px;
+}
+
+/* Slider Controls */
+
+.slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 14px;
+}
+
+.slider-indicators {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.slider-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 20px;
+
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 20px;
+
+    transition:
+      width 0.25s ease,
+      background 0.25s ease;
+  }
+
+  &.active::after {
+    width: 22px;
+    background: #d6b875;
+  }
+
+  &:hover::after {
+    background: #d6b875;
+  }
+}
+
+/* Pause and Resume Button */
+
+.slider-play-pause {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+
+  color: #d6b875;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(214, 184, 117, 0.15);
+  }
+}
+
+/* Keyboard Accessibility */
+
+.offer-button:focus-visible,
+.slider-arrow:focus-visible,
+.slider-dot:focus-visible,
+.slider-play-pause:focus-visible {
+  outline: 2px solid #d6b875;
+  outline-offset: 3px;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+
+  .offer-banner {
+    min-height: 310px;
+  }
+
+  .banner-content {
+    max-width: 520px;
+    padding: 36px 54px;
+  }
+
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+
+  .offer-section {
+    padding: 24px 0 32px;
+  }
+
+  .offer-banner {
+    min-height: 340px;
+    border-radius: 14px;
+    align-items: flex-end;
+  }
+
+  .desktop-image {
+    display: none;
+  }
+
+  .mobile-image {
+    display: block;
+    object-position: center;
+  }
+
+  .banner-overlay {
+    background: linear-gradient(
+      0deg,
+      rgba(10, 23, 17, 0.98) 0%,
+      rgba(10, 23, 17, 0.85) 40%,
+      rgba(10, 23, 17, 0.25) 100%
+    );
+  }
+
+  .banner-content {
+    max-width: 100%;
+    padding: 32px 22px 26px;
+    gap: 12px;
+  }
+
+  .banner-eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+
+  .banner-title {
+    font-size: 28px;
+  }
+
+  .banner-description {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .offer-button {
+    min-height: 44px;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+
+  .countdown-grid {
+    gap: 6px;
+  }
+
+  .countdown-item {
+    min-width: 40px;
+    padding: 9px 7px;
+
+    strong {
+      font-size: 20px;
+    }
+
+    span {
+      font-size: 9px;
+    }
+  }
+
+  .slider-arrow {
+    top: 18px;
+    transform: none;
+    width: 36px;
+    height: 36px;
+  }
+
+  .previous-arrow {
+    left: 12px;
+  }
+
+  .next-arrow {
+    right: 12px;
+  }
+
+}
+
+/* Small Mobile */
+
+@media (max-width: 390px) {
+
+  .banner-content {
+    padding: 26px 16px 20px;
+  }
+
+  .banner-title {
+    font-size: 24px;
+  }
+
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .offer-button,
+  .offer-button svg,
+  .slider-arrow,
+  .slider-dot::after {
+    transition: none;
+  }
+
+  .offer-button:hover svg {
+    transform: none;
+  }
+
+}

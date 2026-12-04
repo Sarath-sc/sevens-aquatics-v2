@@ -1,0 +1,622 @@
+
+/* SEVENS Aquatics - Combo Offer Card */
+
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+/* Main Combo Card */
+
+.combo-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: #172720;
+  border: 1px solid rgba(214, 184, 117, 0.25);
+  border-radius: 14px;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgba(214, 184, 117, 0.6);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* Combo Image */
+
+.combo-image {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+
+  background: #20372e;
+  text-decoration: none;
+
+  > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    transition: transform 0.3s ease;
+  }
+
+  &:hover > img {
+    transform: scale(1.05);
+  }
+}
+
+/* Image Placeholder */
+
+.combo-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  width: 100%;
+  height: 100%;
+
+  background: radial-gradient(
+    ellipse at center,
+    #294c38,
+    #172720
+  );
+
+  color: #d6b875;
+  font-size: 13px;
+
+  span:first-child {
+    font-size: 46px;
+  }
+}
+
+/* Combo and Discount Badges */
+
+.combo-badge,
+.discount-badge {
+  position: absolute;
+  top: 12px;
+  z-index: 1;
+
+  padding: 6px 10px;
+  border-radius: 5px;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.combo-badge {
+  left: 12px;
+
+  background: #d6b875;
+  color: #101b18;
+}
+
+.discount-badge {
+  right: 12px;
+
+  background: #b94343;
+  color: #ffffff;
+}
+
+/* Combo Information */
+
+.combo-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 12px;
+
+  min-width: 0;
+  padding: 18px;
+}
+
+.combo-category {
+  color: #d6b875;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+}
+
+.combo-name {
+  margin: 0;
+
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+
+  a {
+    color: #ffffff;
+    text-decoration: none;
+
+    &:hover {
+      color: #d6b875;
+    }
+  }
+}
+
+.combo-description {
+  display: -webkit-box;
+  overflow: hidden;
+
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+
+  margin: 0;
+
+  color: #a7b9b1;
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+/* Included Products */
+
+.combo-included-products {
+  padding: 12px;
+
+  background: rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 9px;
+}
+
+.included-products-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 12px;
+
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.included-count {
+  color: #a7b9b1;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.included-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+  }
+}
+
+/* Component Product Images */
+
+.component-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+  background: #20372e;
+  border-radius: 6px;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+  }
+
+  span {
+    font-size: 18px;
+  }
+}
+
+.component-name {
+  flex: 1;
+  min-width: 0;
+
+  color: #c4d1ca;
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.component-quantity {
+  flex-shrink: 0;
+
+  color: #e5ebe7;
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+/* Combo Pricing */
+
+.combo-pricing {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.regular-price {
+  color: #a7b9b1;
+  font-size: 15px;
+  text-decoration: line-through;
+}
+
+.combo-price {
+  color: #d6b875;
+  font-size: 28px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+/* Customer Savings */
+
+.combo-savings {
+  align-self: flex-start;
+
+  padding: 6px 10px;
+
+  background: rgba(80, 181, 138, 0.08);
+  border: 1px solid rgba(80, 181, 138, 0.2);
+  border-radius: 5px;
+
+  color: #65c99b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Stock Availability */
+
+.combo-stock {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.in-stock {
+  color: #65c99b;
+}
+
+.out-of-stock {
+  color: #ff9b91;
+}
+
+.stock-limit {
+  color: #d6b875;
+}
+
+/* Combo Actions */
+
+.combo-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Shared Button Styles */
+
+.add-combo-button,
+.view-combo-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  svg {
+    flex-shrink: 0;
+  }
+}
+
+/* Add Combo to Cart */
+
+.add-combo-button {
+  background: #d6b875;
+  border: 1px solid #d6b875;
+  color: #101b18;
+
+  &:hover:not(:disabled) {
+    background: #ebcf91;
+    border-color: #ebcf91;
+  }
+
+  &:disabled {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+
+    color: #a7b9b1;
+    cursor: not-allowed;
+  }
+}
+
+/* View Combo Details */
+
+.view-combo-button {
+  background: transparent;
+  border: 1px solid rgba(214, 184, 117, 0.35);
+
+  color: #d6b875;
+
+  &:hover {
+    background: rgba(214, 184, 117, 0.08);
+    border-color: #d6b875;
+  }
+}
+
+/* Cart Quantity Indicator */
+
+.combo-cart-quantity {
+  color: #d6b875;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Success and Error Messages */
+
+.combo-success,
+.combo-error {
+  margin: 0;
+
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+
+  overflow-wrap: anywhere;
+}
+
+.combo-success {
+  color: #65c99b;
+}
+
+.combo-error {
+  padding: 8px;
+
+  background: rgba(255, 155, 145, 0.06);
+  border: 1px solid rgba(255, 155, 145, 0.15);
+  border-radius: 6px;
+
+  color: #ff9b91;
+}
+
+/* Keyboard Accessibility */
+
+.combo-card a:focus-visible,
+.combo-card button:focus-visible {
+  outline: 2px solid #d6b875;
+  outline-offset: 3px;
+}
+
+.combo-image:focus-visible {
+  outline-offset: -4px !important;
+}
+
+/* Tablet */
+
+@media (max-width: 1024px) {
+  .combo-info {
+    padding: 14px;
+  }
+
+  .combo-name {
+    font-size: 17px;
+  }
+
+  .combo-price {
+    font-size: 25px;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .combo-card {
+    border-radius: 12px;
+  }
+
+  .combo-info {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .combo-badge,
+  .discount-badge {
+    top: 8px;
+    padding: 5px 6px;
+    font-size: 9px;
+  }
+
+  .combo-badge {
+    left: 8px;
+  }
+
+  .discount-badge {
+    right: 8px;
+  }
+
+  .combo-name {
+    font-size: 15px;
+  }
+
+  .combo-category {
+    font-size: 9px;
+  }
+
+  .combo-description {
+    font-size: 12px;
+  }
+
+  .combo-included-products {
+    padding: 9px;
+  }
+
+  .included-products-heading {
+    font-size: 11px;
+  }
+
+  .included-products-list {
+    gap: 8px;
+
+    li {
+      gap: 7px;
+    }
+  }
+
+  .component-image {
+    width: 30px;
+    height: 30px;
+  }
+
+  .component-name,
+  .component-quantity {
+    font-size: 11px;
+  }
+
+  .combo-price {
+    font-size: 23px;
+  }
+
+  .regular-price {
+    font-size: 13px;
+  }
+
+  .combo-savings {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .combo-stock {
+    font-size: 11px;
+  }
+
+  .combo-actions {
+    gap: 8px;
+  }
+
+  .add-combo-button,
+  .view-combo-button {
+    padding: 10px 8px;
+    font-size: 12px;
+    gap: 6px;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+
+  .combo-success,
+  .combo-error,
+  .combo-cart-quantity {
+    font-size: 11px;
+  }
+}
+
+/* Small Mobile */
+
+@media (max-width: 390px) {
+  .combo-info {
+    padding: 10px;
+  }
+
+  .combo-included-products {
+    padding: 8px;
+  }
+
+  .component-image {
+    width: 26px;
+    height: 26px;
+  }
+
+  .combo-price {
+    font-size: 21px;
+  }
+
+  .combo-badge,
+  .discount-badge {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .combo-card,
+  .combo-image > img,
+  .add-combo-button,
+  .view-combo-button {
+    transition: none;
+  }
+
+  .combo-card:hover,
+  .combo-image:hover > img {
+    transform: none;
+  }
+}

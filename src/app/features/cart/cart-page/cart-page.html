@@ -1,226 +1,1598 @@
+
 <!-- SEVENS Aquatics - Shopping Cart -->
 
 <section class="cart-page">
-    <div class="container">
 
-        <!-- Breadcrumb -->
-        <nav class="cart-breadcrumb" aria-label="Breadcrumb">
-            <a routerLink="/">Home</a>
-            <span aria-hidden="true">›</span>
-            <span aria-current="page">Shopping Cart</span>
-        </nav>
+  <div class="container">
 
-        <!-- Page Heading -->
-        <div class="cart-heading">
-            <h1>Shopping Cart</h1>
+    <!-- Breadcrumb -->
 
-            @if (!isEmpty()) {
-            <span>{{ cartCount() }} items</span>
-            }
-        </div>
+    <nav class="cart-breadcrumb" aria-label="Breadcrumb">
 
-        @if (isEmpty()) {
+      <a routerLink="/">Home</a>
 
-        <!-- Empty Cart -->
-        <div class="empty-cart">
-            <span class="empty-cart-icon" aria-hidden="true">
-                🛒
-            </span>
+      <span aria-hidden="true">›</span>
 
-            <h2>Your cart is empty</h2>
+      <span aria-current="page">Shopping Cart</span>
 
-            <p>
-                Explore our collection and add your favourite
-                aquarium products.
-            </p>
+    </nav>
 
-            <a routerLink="/" class="continue-shopping">
-                Continue Shopping
-            </a>
-        </div>
+    <!-- Page Heading -->
 
-        } @else {
+    <div class="cart-heading">
 
-        <div class="cart-layout">
+      <h1>Shopping Cart</h1>
 
-            <!-- Cart Products -->
-            <div class="cart-products">
+      @if (isReady() && !isEmpty()) {
 
-                <div class="cart-products-heading">
-                    <h2>Your Products</h2>
+        <span>{{ cartCount() }} items</span>
 
-                    <button type="button" class="clear-cart-button" (click)="requestClearCart()">
-                        Clear Cart
-                    </button>
-                </div>
+      }
 
-                <!-- Clear Cart Confirmation -->
-                @if (showClearConfirmation()) {
+    </div>
 
-                <div class="clear-confirmation">
+    <!-- Initial Cart Loading -->
 
-                    <p>
-                        Are you sure you want to remove all
-                        products from your cart?
-                    </p>
+    @if (!isReady()) {
 
-                    <div class="confirmation-actions">
+      <div
+        class="cart-initial-loading"
+        role="status"
+        aria-busy="true"
+      >
 
-                        <button type="button" class="confirm-button" (click)="confirmClearCart()">
-                            Yes, Clear Cart
-                        </button>
+        <div class="validation-spinner"></div>
 
-                        <button type="button" class="cancel-button" (click)="cancelClearCart()">
-                            Cancel
-                        </button>
+        <h2>Loading your cart...</h2>
 
-                    </div>
-                </div>
+        <p>Please wait while we restore your items.</p>
 
-                }
+      </div>
 
-                <!-- Cart Error -->
-                @if (errorMessage(); as error) {
-                <div class="cart-error" role="alert">
-                    {{ error }}
-                </div>
-                }
+    } @else if (isEmpty()) {
 
-                <!-- Cart Item List -->
-                @for (item of cartItems(); track item.productId) {
+      <!-- Empty Cart -->
 
-                <article class="cart-item">
+      <div class="empty-cart">
 
-                    <!-- Product Image -->
-                    <a class="cart-item-image" [routerLink]="['/products', item.slug]">
+        <span
+          class="empty-cart-icon"
+          aria-hidden="true"
+        >
+          🛒
+        </span>
 
-                        @if (item.imageUrl && !hasImageError(item.productId)) {
+        <h2>Your cart is empty</h2>
 
-                        <img [src]="item.imageUrl" [alt]="item.name" loading="lazy"
-                            (error)="handleImageError(item.productId)" />
+        <p>
+          Explore our collection and add your favourite
+          aquarium products and combo offers.
+        </p>
 
-                        } @else {
+        <a
+          routerLink="/products"
+          class="continue-shopping"
+        >
+          Continue Shopping
+        </a>
 
-                        <div class="cart-image-placeholder">
-                            <span aria-hidden="true">🐠</span>
-                            <span>Image unavailable</span>
-                        </div>
+      </div>
 
-                        }
+    } @else {
 
-                    </a>
+      <!-- Live Cart Validation Panel -->
 
-                    <!-- Product Information -->
-                    <div class="cart-item-info">
+      @if (showValidationPanel()) {
 
-                        <span class="item-category">
-                            {{ item.category }}
-                        </span>
+        <section
+          class="cart-validation-panel"
+          [class.validation-loading]="isValidating()"
+          [class.validation-warning]="requiresReview()"
+          [class.validation-error]="hasValidationErrors()"
+          aria-labelledby="cart-validation-title"
+        >
 
-                        <h3>
-                            <a [routerLink]="['/products', item.slug]">
-                                {{ item.name }}
-                            </a>
-                        </h3>
+          <!-- Validation Loading -->
 
-                        <p class="item-price">
-                            {{ item.price | currency:'INR':'symbol':'1.0-2' }}
-                            / unit
-                        </p>
+          @if (isValidating()) {
 
-                        <!-- Quantity Selector -->
-                        <app-quantity-selector [quantity]="item.quantity" [minQuantity]="1"
-                            [maxQuantity]="item.stockQuantity" (quantityChange)="updateQuantity(item, $event)" />
+            <div
+              class="validation-loading-content"
+              role="status"
+              aria-busy="true"
+            >
 
-                    </div>
+              <div class="validation-spinner"></div>
 
-                    <!-- Item Actions -->
-                    <div class="cart-item-actions">
+              <div>
 
-                        <strong class="item-subtotal">
-                            {{
-                            item.price * item.quantity
-                            | currency:'INR':'symbol':'1.0-2'
-                            }}
-                        </strong>
+                <h2 id="cart-validation-title">
+                  Checking Your Cart
+                </h2>
 
-                        <button type="button" class="remove-item-button" [attr.aria-label]="'Remove ' + item.name"
-                            (click)="removeItem(item.productId)">
-                            Remove
-                        </button>
+                <p>
+                  Verifying current prices, product availability,
+                  combo offers and available stock.
+                </p>
 
-                    </div>
-
-                </article>
-
-                }
-
-                <a routerLink="/" class="continue-shopping">
-                    ← Continue Shopping
-                </a>
+              </div>
 
             </div>
 
-            <!-- Order Summary -->
-            <aside class="order-summary">
+          } @else {
 
-                <h2>Order Summary</h2>
+            <!-- Validation Status Heading -->
 
-                <div class="summary-row">
-                    <span>Total items</span>
-                    <strong>{{ cartCount() }}</strong>
+            <div class="validation-heading">
+
+              <div class="validation-heading-content">
+
+                <span
+                  class="validation-status-icon"
+                  aria-hidden="true"
+                >
+
+                  @if (hasValidationErrors()) {
+                    ⚠
+                  } @else if (requiresReview()) {
+                    !
+                  } @else if (
+                    validationStatus() === 'valid'
+                  ) {
+                    ✓
+                  } @else {
+                    ↻
+                  }
+
+                </span>
+
+                <div>
+
+                  <h2 id="cart-validation-title">
+
+                    @if (
+                      validationStatus() === 'error'
+                    ) {
+
+                      Unable to Verify Cart
+
+                    } @else if (
+                      hasValidationErrors()
+                    ) {
+
+                      Cart Issues Found
+
+                    } @else if (
+                      requiresReview()
+                    ) {
+
+                      Your Cart Has Changed
+
+                    } @else if (
+                      validationStatus() === 'valid'
+                    ) {
+
+                      Cart Information Updated
+
+                    } @else {
+
+                      Cart Verification Required
+
+                    }
+
+                  </h2>
+
+                  <p>
+
+                    @if (
+                      validationStatus() === 'error'
+                    ) {
+
+                      We could not verify the current
+                      prices and availability.
+                      Please try again.
+
+                    } @else if (
+                      hasValidationErrors() &&
+                      requiresReview()
+                    ) {
+
+                      Review the updated prices and combo
+                      contents, then resolve any remaining
+                      availability issues.
+
+                    } @else if (
+                      hasValidationErrors()
+                    ) {
+
+                      Please resolve the issues below
+                      before proceeding to checkout.
+
+                    } @else if (
+                      requiresReview()
+                    ) {
+
+                      Some prices or combo details have
+                      changed since you added them.
+                      Please review and accept the updates.
+
+                    } @else if (
+                      validationStatus() === 'valid'
+                    ) {
+
+                      Your cart has been checked against
+                      the current catalogue information.
+
+                    } @else {
+
+                      Verify your cart before proceeding
+                      to checkout.
+
+                    }
+
+                  </p>
+
                 </div>
 
-                <div class="summary-row">
-                    <span>Product subtotal</span>
+              </div>
+
+            </div>
+
+            <!-- Blocking Validation Issues -->
+
+            @if (blockingIssues().length > 0) {
+
+              <div class="validation-issues-group">
+
+                <h3 class="validation-error-title">
+
+                  Issues to Resolve
+
+                </h3>
+
+                <ul class="validation-issues-list">
+
+                  @for (
+                    issue of blockingIssues();
+                    track $index
+                  ) {
+
+                    <li class="validation-issue issue-error">
+
+                      <span aria-hidden="true">⚠</span>
+
+                      <div>
+
+                        @if (issue.itemName) {
+
+                          <strong>
+                            {{ issue.itemName }}
+                          </strong>
+
+                        }
+
+                        <p>{{ issue.message }}</p>
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Review Required Issues -->
+
+            @if (warningIssues().length > 0) {
+
+              <div class="validation-issues-group">
+
+                <h3 class="validation-warning-title">
+
+                  Changes Requiring Your Review
+
+                </h3>
+
+                <ul class="validation-issues-list">
+
+                  @for (
+                    issue of warningIssues();
+                    track $index
+                  ) {
+
+                    <li class="validation-issue issue-warning">
+
+                      <span aria-hidden="true">!</span>
+
+                      <div>
+
+                        @if (issue.itemName) {
+
+                          <strong>
+                            {{ issue.itemName }}
+                          </strong>
+
+                        }
+
+                        <p>{{ issue.message }}</p>
+
+                        <!-- Previous and Current Price -->
+
+                        @if (
+                          issue.previousPrice !== undefined &&
+                          issue.currentPrice !== undefined
+                        ) {
+
+                          <div class="validation-price-change">
+
+                            <span class="previous-price">
+
+                              {{
+                                issue.previousPrice
+                                  | currency:'INR':'symbol':'1.0-2'
+                              }}
+
+                            </span>
+
+                            <span aria-hidden="true">→</span>
+
+                            <strong class="current-price">
+
+                              {{
+                                issue.currentPrice
+                                  | currency:'INR':'symbol':'1.0-2'
+                              }}
+
+                            </strong>
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Informational Updates -->
+
+            @if (informationalIssues().length > 0) {
+
+              <div class="validation-issues-group">
+
+                <h3 class="validation-info-title">
+
+                  Catalogue Updates
+
+                </h3>
+
+                <ul class="validation-issues-list">
+
+                  @for (
+                    issue of informationalIssues();
+                    track $index
+                  ) {
+
+                    <li class="validation-issue issue-info">
+
+                      <span aria-hidden="true">ⓘ</span>
+
+                      <div>
+
+                        <p>{{ issue.message }}</p>
+
+                      </div>
+
+                    </li>
+
+                  }
+
+                </ul>
+
+              </div>
+
+            }
+
+            <!-- Updated Cart Items Review -->
+
+            @if (
+              requiresReview() &&
+              reviewItems().length > 0
+            ) {
+
+              <div class="validation-review-section">
+
+                <h3>Review Updated Items</h3>
+
+                @for (
+                  result of reviewItems();
+                  track result.cartItemId
+                ) {
+
+                  @if (result.updatedItem; as updatedItem) {
+
+                    <article class="validation-review-item">
+
+                      <h4>{{ updatedItem.name }}</h4>
+
+                      <span class="review-item-quantity">
+
+                        Quantity:
+                        {{ updatedItem.quantity }}
+
+                      </span>
+
+                      <!-- Item Price Comparison -->
+
+                      <div class="review-price-grid">
+
+                        <div class="review-price-box">
+
+                          <span>Previous Unit Price</span>
+
+                          <strong class="previous-price">
+
+                            {{
+                              result.originalItem.price
+                                | currency:'INR':'symbol':'1.0-2'
+                            }}
+
+                          </strong>
+
+                        </div>
+
+                        <div class="review-price-box updated-price-box">
+
+                          <span>Updated Unit Price</span>
+
+                          <strong>
+
+                            {{
+                              updatedItem.price
+                                | currency:'INR':'symbol':'1.0-2'
+                            }}
+
+                          </strong>
+
+                        </div>
+
+                      </div>
+
+                      <!-- Combo Contents Comparison -->
+
+                      @if (isCombo(updatedItem)) {
+
+                        <div class="review-combo-grid">
+
+                          <!-- Previous Combo Contents -->
+
+                          <div class="review-combo-box">
+
+                            <h5>Previous Combo Contents</h5>
+
+                            <ul>
+
+                              @for (
+                                component of
+                                  result.originalItem.comboItems ?? [];
+                                track $index
+                              ) {
+
+                                <li>
+
+                                  <span>
+                                    {{ component.name }}
+                                  </span>
+
+                                  <strong>
+                                    × {{ component.quantity }}
+                                  </strong>
+
+                                </li>
+
+                              }
+
+                            </ul>
+
+                          </div>
+
+                          <!-- Updated Combo Contents -->
+
+                          <div class="review-combo-box updated-combo-box">
+
+                            <h5>Updated Combo Contents</h5>
+
+                            <ul>
+
+                              @for (
+                                component of updatedItem.comboItems ?? [];
+                                track $index
+                              ) {
+
+                                <li>
+
+                                  <span>
+                                    {{ component.name }}
+                                  </span>
+
+                                  <strong>
+                                    × {{ component.quantity }}
+                                  </strong>
+
+                                </li>
+
+                              }
+
+                            </ul>
+
+                          </div>
+
+                        </div>
+
+                        <!-- Updated Combo Savings -->
+
+                        <div class="review-savings">
+
+                          <span>Updated Total Savings</span>
+
+                          <strong>
+
+                            {{
+                              getItemTotalSavings(updatedItem)
+                                | currency:'INR':'symbol':'1.0-2'
+                            }}
+
+                          </strong>
+
+                        </div>
+
+                      }
+
+                      <!-- Updated Item Subtotal -->
+
+                      <div class="review-item-total">
+
+                        <span>Updated Item Subtotal</span>
+
+                        <strong>
+
+                          {{
+                            updatedItem.price *
+                              updatedItem.quantity
+                              | currency:'INR':'symbol':'1.0-2'
+                          }}
+
+                        </strong>
+
+                      </div>
+
+                    </article>
+
+                  }
+
+                }
+
+              </div>
+
+            }
+
+            <!-- Cart Pricing Comparison -->
+
+            @if (
+              requiresReview() &&
+              validationPricing();
+              as pricing
+            ) {
+
+              <div class="validation-pricing-summary">
+
+                <h3>Updated Cart Summary</h3>
+
+                <div class="validation-summary-row">
+
+                  <span>Previous Subtotal</span>
+
+                  <strong>
+
+                    {{
+                      pricing.previousSubtotal
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                  </strong>
+
+                </div>
+
+                <div class="validation-summary-row">
+
+                  <span>Updated Subtotal</span>
+
+                  <strong class="current-price">
+
+                    {{
+                      pricing.currentSubtotal
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                  </strong>
+
+                </div>
+
+                <!-- Price Increased -->
+
+                @if (subtotalDifference() > 0) {
+
+                  <div class="validation-summary-row price-increase">
+
+                    <span>Price Increase</span>
+
                     <strong>
-                        {{ subtotal() | currency:'INR':'symbol':'1.0-2' }}
+
+                      +{{
+                        absoluteSubtotalDifference()
+                          | currency:'INR':'symbol':'1.0-2'
+                      }}
+
                     </strong>
-                </div>
 
-                <div class="summary-row">
-                    <span>Delivery charges</span>
-                    <span class="pending-charge">
-                        To be confirmed
-                    </span>
-                </div>
+                  </div>
 
-                <div class="summary-row">
-                    <span>Packing charges</span>
-                    <span class="pending-charge">
-                        To be confirmed
-                    </span>
-                </div>
+                } @else if (subtotalDifference() < 0) {
 
-                <!-- Product Total -->
-                <div class="summary-total">
-                    <span>Product total</span>
+                  <div class="validation-summary-row price-decrease">
+
+                    <span>Additional Savings</span>
 
                     <strong>
-                        {{ subtotal() | currency:'INR':'symbol':'1.0-2' }}
+
+                      -{{
+                        absoluteSubtotalDifference()
+                          | currency:'INR':'symbol':'1.0-2'
+                      }}
+
                     </strong>
-                </div>
 
-                <!-- Checkout -->
-                <a routerLink="/checkout" class="checkout-button">
-                    Proceed to Checkout →
-                </a>
+                  </div>
 
-                <p class="checkout-note">
-                    Delivery and packing charges will be confirmed
-                    during order processing.
+                }
+
+                @if (
+                  pricing.previousSavings > 0 ||
+                  pricing.currentSavings > 0
+                ) {
+
+                  <div class="validation-summary-row">
+
+                    <span>Updated Combo Savings</span>
+
+                    <strong class="price-decrease">
+
+                      {{
+                        pricing.currentSavings
+                          | currency:'INR':'symbol':'1.0-2'
+                      }}
+
+                    </strong>
+
+                  </div>
+
+                }
+
+                <p class="validation-pricing-note">
+
+                  These amounts exclude delivery and
+                  packing charges. Combo savings are
+                  already included in the subtotal.
+
                 </p>
 
-                <p class="checkout-note">
-                    No online payment required at this stage.
-                    Complete your order through WhatsApp.
-                </p>
+              </div>
 
-            </aside>
+            }
+
+            <!-- Validation Actions -->
+
+            <div class="validation-actions">
+
+              @if (canAcceptChanges()) {
+
+                <button
+                  type="button"
+                  class="accept-changes-button"
+                  (click)="acceptCartChanges()"
+                >
+
+                  Accept Updated Cart Details
+
+                </button>
+
+              }
+
+              <button
+                type="button"
+                class="retry-validation-button"
+                [disabled]="isValidating()"
+                (click)="retryValidation()"
+              >
+
+                Verify Cart Again
+
+              </button>
+
+            </div>
+
+            @if (requiresReview()) {
+
+              <p class="validation-review-note">
+
+                Accepting these changes does not place
+                an order. Your cart will be checked again
+                before checkout is enabled.
+
+              </p>
+
+            }
+
+          }
+
+        </section>
+
+      }
+
+      <!-- Main Cart Layout -->
+
+      <div class="cart-layout">
+
+        <!-- Cart Products -->
+
+        <div class="cart-products">
+
+          <div class="cart-products-heading">
+
+            <h2>Your Products</h2>
+
+            <button
+              type="button"
+              class="clear-cart-button"
+              (click)="requestClearCart()"
+            >
+
+              Clear Cart
+
+            </button>
+
+          </div>
+
+          <!-- Clear Cart Confirmation -->
+
+          @if (showClearConfirmation()) {
+
+            <div class="clear-confirmation">
+
+              <p>
+
+                Are you sure you want to remove all
+                items from your cart?
+
+              </p>
+
+              <div class="confirmation-actions">
+
+                <button
+                  type="button"
+                  class="confirm-button"
+                  (click)="confirmClearCart()"
+                >
+
+                  Yes, Clear Cart
+
+                </button>
+
+                <button
+                  type="button"
+                  class="cancel-button"
+                  (click)="cancelClearCart()"
+                >
+
+                  Cancel
+
+                </button>
+
+              </div>
+
+            </div>
+
+          }
+
+          <!-- Success Feedback -->
+
+          @if (successMessage(); as message) {
+
+            <div
+              class="cart-success"
+              role="status"
+            >
+
+              ✓ {{ message }}
+
+            </div>
+
+          }
+
+          <!-- Cart Error -->
+
+          @if (errorMessage(); as error) {
+
+            <div
+              class="cart-error"
+              role="alert"
+            >
+
+              {{ error }}
+
+            </div>
+
+          }
+
+          <!-- Shared Inventory Warning -->
+
+          @if (hasInventoryIssues()) {
+
+            <div
+              class="cart-error"
+              role="alert"
+            >
+
+              Some items exceed the available stock.
+              Please reduce their quantities or remove
+              items before proceeding to checkout.
+
+            </div>
+
+          }
+
+          <!-- Cart Items -->
+
+          @for (
+            item of cartItems();
+            track item.productId
+          ) {
+
+            <article
+              class="cart-item"
+              [class.combo-cart-item]="isCombo(item)"
+              [class.stock-issue-item]="hasStockIssue(item)"
+              [class.unavailable-cart-item]="isItemUnavailable(item)"
+              [class.review-required-item]="doesItemRequireReview(item)"
+            >
+
+              <!-- Product or Combo Image -->
+
+              <a
+                class="cart-item-image"
+                [routerLink]="getItemRoute(item)"
+                [attr.aria-label]="'View ' + item.name"
+              >
+
+                @if (
+                  item.imageUrl &&
+                  !hasImageError(item.productId)
+                ) {
+
+                  <img
+                    [src]="item.imageUrl"
+                    [alt]="item.name"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="handleImageError(item.productId)"
+                  />
+
+                } @else {
+
+                  <div class="cart-image-placeholder">
+
+                    @if (isCombo(item)) {
+
+                      <span aria-hidden="true">🎁</span>
+
+                    } @else {
+
+                      <span aria-hidden="true">🐠</span>
+
+                    }
+
+                    <span>Image unavailable</span>
+
+                  </div>
+
+                }
+
+              </a>
+
+              <!-- Item Information -->
+
+              <div class="cart-item-info">
+
+                <!-- Category or Combo Label -->
+
+                @if (isCombo(item)) {
+
+                  <span class="combo-badge">
+
+                    COMBO OFFER
+
+                  </span>
+
+                } @else {
+
+                  <span class="item-category">
+
+                    {{ item.category }}
+
+                  </span>
+
+                }
+
+                <!-- Item Name -->
+
+                <h3>
+
+                  <a [routerLink]="getItemRoute(item)">
+
+                    {{ item.name }}
+
+                  </a>
+
+                </h3>
+
+                <!-- Item Availability Status -->
+
+                @if (isItemUnavailable(item)) {
+
+                  <span class="item-unavailable-badge">
+
+                    NO LONGER AVAILABLE
+
+                  </span>
+
+                } @else if (
+                  doesItemRequireReview(item)
+                ) {
+
+                  <span class="item-review-badge">
+
+                    REVIEW REQUIRED
+
+                  </span>
+
+                }
+
+                <!-- Combo Components -->
+
+                @if (
+                  isCombo(item) &&
+                  item.comboItems?.length
+                ) {
+
+                  <div class="combo-components">
+
+                    <span class="combo-components-title">
+
+                      Includes per combo:
+
+                    </span>
+
+                    <ul class="combo-components-list">
+
+                      @for (
+                        component of item.comboItems ?? [];
+                        track $index
+                      ) {
+
+                        <li>
+
+                          <span>
+
+                            {{ component.name }}
+
+                          </span>
+
+                          <strong>
+
+                            × {{ component.quantity }}
+
+                          </strong>
+
+                        </li>
+
+                      }
+
+                    </ul>
+
+                  </div>
+
+                }
+
+                <!-- Item Price -->
+
+                <div class="item-pricing">
+
+                  @if (
+                    isCombo(item) &&
+                    getItemSavings(item) > 0
+                  ) {
+
+                    <span class="regular-price">
+
+                      {{
+                        item.regularPrice
+                          | currency:'INR':'symbol':'1.0-2'
+                      }}
+
+                    </span>
+
+                  }
+
+                  <p class="item-price">
+
+                    {{
+                      item.price
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                    @if (isCombo(item)) {
+
+                      / combo
+
+                    } @else {
+
+                      / unit
+
+                    }
+
+                  </p>
+
+                </div>
+
+                <!-- Proposed Updated Price -->
+
+                @if (doesItemRequireReview(item)) {
+
+                  @if (getUpdatedItem(item); as updatedItem) {
+
+                    @if (
+                      updatedItem.price !== item.price
+                    ) {
+
+                      <div class="item-updated-price">
+
+                        <span>Updated price:</span>
+
+                        <strong>
+
+                          {{
+                            updatedItem.price
+                              | currency:'INR':'symbol':'1.0-2'
+                          }}
+
+                        </strong>
+
+                        @if (isCombo(item)) {
+
+                          <span>/ combo</span>
+
+                        } @else {
+
+                          <span>/ unit</span>
+
+                        }
+
+                      </div>
+
+                    }
+
+                  }
+
+                }
+
+                <!-- Combo Savings -->
+
+                @if (
+                  isCombo(item) &&
+                  getItemTotalSavings(item) > 0
+                ) {
+
+                  <span class="combo-savings">
+
+                    You save
+
+                    {{
+                      getItemTotalSavings(item)
+                        | currency:'INR':'symbol':'1.0-2'
+                    }}
+
+                  </span>
+
+                }
+
+                <!-- Quantity Selector -->
+
+                <app-quantity-selector
+                  [quantity]="item.quantity"
+                  [minQuantity]="1"
+                  [maxQuantity]="getQuantitySelectorMax(item)"
+                  [disabled]="isItemUnavailable(item)"
+                  (quantityChange)="updateQuantity(item, $event)"
+                />
+
+                <!-- Availability and Stock Warnings -->
+
+                @if (isItemUnavailable(item)) {
+
+                  <p class="item-stock-warning">
+
+                    This product or combo is no longer
+                    available. Please remove it from your cart.
+
+                  </p>
+
+                } @else if (hasStockIssue(item)) {
+
+                  <p class="item-stock-warning">
+
+                    @if (requiresReview()) {
+
+                      Review the updated cart details
+                      and resolve the remaining stock issues.
+
+                    } @else if (getMaxQuantity(item) > 0) {
+
+                      Reduce quantity to
+                      {{ getMaxQuantity(item) }} or less.
+
+                    } @else {
+
+                      Reduce other quantities sharing this
+                      inventory, or remove this item.
+
+                    }
+
+                  </p>
+
+                } @else if (
+                  item.quantity >= getMaxQuantity(item)
+                ) {
+
+                  <span class="item-stock-limit">
+
+                    Available stock limit reached
+
+                  </span>
+
+                }
+
+                <!-- Individual Validation Issues -->
+
+                @if (getItemIssues(item).length > 0) {
+
+                  <div class="item-validation-issues">
+
+                    @for (
+                      issue of getItemIssues(item);
+                      track $index
+                    ) {
+
+                      @if (issue.severity !== 'info') {
+
+                        <p
+                          class="item-validation-message"
+                          [class.item-validation-error]="
+                            issue.severity === 'error'
+                          "
+                          [class.item-validation-warning]="
+                            issue.severity === 'warning'
+                          "
+                        >
+
+                          {{ issue.message }}
+
+                        </p>
+
+                      }
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+              <!-- Item Actions -->
+
+              <div class="cart-item-actions">
+
+                <strong class="item-subtotal">
+
+                  {{
+                    item.price * item.quantity
+                      | currency:'INR':'symbol':'1.0-2'
+                  }}
+
+                </strong>
+
+                <button
+                  type="button"
+                  class="remove-item-button"
+                  [attr.aria-label]="'Remove ' + item.name"
+                  (click)="removeItem(item.productId)"
+                >
+
+                  Remove
+
+                </button>
+
+              </div>
+
+            </article>
+
+          }
+
+          <a
+            routerLink="/products"
+            class="continue-shopping"
+          >
+
+            ← Continue Shopping
+
+          </a>
 
         </div>
 
-        }
+        <!-- Order Summary -->
 
-    </div>
+        <aside class="order-summary">
+
+          <h2>Order Summary</h2>
+
+          <!-- Cart Validation Status -->
+
+          <div
+            class="summary-validation-status"
+            [class.summary-validation-valid]="canCheckout()"
+            [class.summary-validation-warning]="requiresReview()"
+            [class.summary-validation-error]="hasValidationErrors()"
+            role="status"
+          >
+
+            @if (isValidating()) {
+
+              <div class="validation-spinner small-spinner"></div>
+
+              <span>Checking prices and stock</span>
+
+            } @else if (canCheckout()) {
+
+              <span aria-hidden="true">✓</span>
+
+              <span>Cart verified</span>
+
+            } @else if (hasValidationErrors()) {
+
+              <span aria-hidden="true">⚠</span>
+
+              <span>Cart issues require attention</span>
+
+            } @else if (requiresReview()) {
+
+              <span aria-hidden="true">!</span>
+
+              <span>Updated details require review</span>
+
+            } @else {
+
+              <span aria-hidden="true">↻</span>
+
+              <span>Cart verification required</span>
+
+            }
+
+          </div>
+
+          <!-- Total Items -->
+
+          <div class="summary-row">
+
+            <span>Total items</span>
+
+            <strong>{{ cartCount() }}</strong>
+
+          </div>
+
+          @if (comboCount() > 0) {
+
+            <div class="summary-row">
+
+              <span>Individual products</span>
+
+              <strong>
+
+                {{ individualProductCount() }}
+
+              </strong>
+
+            </div>
+
+            <div class="summary-row">
+
+              <span>Combo offers</span>
+
+              <strong>{{ comboCount() }}</strong>
+
+            </div>
+
+          }
+
+          <!-- Product Subtotal -->
+
+          <div class="summary-row">
+
+            <span>Product subtotal</span>
+
+            <strong>
+
+              {{
+                subtotal()
+                  | currency:'INR':'symbol':'1.0-2'
+              }}
+
+            </strong>
+
+          </div>
+
+          <!-- Proposed Updated Subtotal -->
+
+          @if (
+            requiresReview() &&
+            subtotalDifference() !== 0
+          ) {
+
+            <div class="summary-updated-subtotal">
+
+              <span>Proposed Updated Subtotal</span>
+
+              <strong>
+
+                {{
+                  updatedSubtotal()
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          <!-- Total Combo Savings -->
+
+          @if (totalSavings() > 0) {
+
+            <div class="summary-savings">
+
+              <span>Total combo savings</span>
+
+              <strong>
+
+                {{
+                  totalSavings()
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          <!-- Updated Combo Savings -->
+
+          @if (
+            requiresReview() &&
+            updatedSavings() !== totalSavings()
+          ) {
+
+            <div class="summary-updated-savings">
+
+              <span>Proposed Combo Savings</span>
+
+              <strong>
+
+                {{
+                  updatedSavings()
+                    | currency:'INR':'symbol':'1.0-2'
+                }}
+
+              </strong>
+
+            </div>
+
+          }
+
+          <!-- Delivery Charges -->
+
+          <div class="summary-row">
+
+            <span>Delivery charges</span>
+
+            <span class="pending-charge">
+
+              To be confirmed
+
+            </span>
+
+          </div>
+
+          <!-- Packing Charges -->
+
+          <div class="summary-row">
+
+            <span>Packing charges</span>
+
+            <span class="pending-charge">
+
+              To be confirmed
+
+            </span>
+
+          </div>
+
+          <!-- Product Total -->
+
+          <div class="summary-total">
+
+            <span>Product total</span>
+
+            <strong>
+
+              {{
+                subtotal()
+                  | currency:'INR':'symbol':'1.0-2'
+              }}
+
+            </strong>
+
+          </div>
+
+          <!-- Checkout Button -->
+
+          @if (canCheckout()) {
+
+            <a
+              routerLink="/checkout"
+              class="checkout-button"
+            >
+
+              Proceed to Checkout →
+
+            </a>
+
+          } @else {
+
+            <button
+              type="button"
+              class="checkout-button checkout-disabled"
+              disabled
+            >
+
+              {{ checkoutButtonLabel() }}
+
+            </button>
+
+            <!-- Checkout Restriction Message -->
+
+            <p
+              class="checkout-validation-note"
+              role="status"
+            >
+
+              @if (isValidating()) {
+
+                Checking current prices and availability.
+
+              } @else if (
+                validationStatus() === 'error'
+              ) {
+
+                Retry cart validation before checkout.
+
+              } @else if (
+                requiresReview() &&
+                hasValidationErrors()
+              ) {
+
+                Accept the updated details and resolve
+                the remaining cart issues.
+
+              } @else if (requiresReview()) {
+
+                Review and accept the updated cart details.
+
+              } @else if (
+                hasInventoryIssues() ||
+                hasValidationErrors()
+              ) {
+
+                Resolve cart availability issues
+                before checkout.
+
+              } @else {
+
+                Verify your cart before checkout.
+
+              }
+
+            </p>
+
+            <!-- Retry Validation from Summary -->
+
+            @if (
+              !isValidating() &&
+              !requiresReview() &&
+              (
+                validationStatus() === 'error' ||
+                validationStatus() === 'idle' ||
+                validationStatus() === 'invalid'
+              )
+            ) {
+
+              <button
+                type="button"
+                class="summary-retry-button"
+                (click)="retryValidation()"
+              >
+
+                Verify Cart Again
+
+              </button>
+
+            }
+
+          }
+
+          <!-- Checkout Information -->
+
+          <p class="checkout-note">
+
+            Delivery and packing charges will be confirmed
+            during order processing.
+
+          </p>
+
+          <p class="checkout-note">
+
+            No online payment required at this stage.
+            Complete your order through WhatsApp.
+
+          </p>
+
+        </aside>
+
+      </div>
+
+    }
+
+  </div>
+
 </section>
